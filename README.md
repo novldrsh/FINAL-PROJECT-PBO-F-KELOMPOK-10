@@ -32,10 +32,10 @@
 Jelaskan singkat arsitektur aplikasi dan pola desain yang dipakai (mis. Strategy untuk penilaian). Tempel diagram kelas (Mermaid)
 yang cocok dengan kode.
 
+### menyusun motif dan memeriksa kaidah
 ```mermaid
 classDiagram
     direction TB
-
     class Motif {
         <<abstract>>
         -string jenis
@@ -46,44 +46,42 @@ classDiagram
         +JumlahPetak()* int
         +ToString() string
     }
-    class MotifFlora {
-        +Keterangan() string
-        +JumlahPetak() int
-    }
-    class MotifFauna {
-        +Keterangan() string
-        +JumlahPetak() int
-    }
-    class MotifGeometris {
-        +Keterangan() string
-        +JumlahPetak() int
-    }
+    class MotifFlora { +Keterangan() string
+        +JumlahPetak() int }
+    class MotifFauna { +Keterangan() string
+        +JumlahPetak() int }
+    class MotifGeometris { +Keterangan() string
+        +JumlahPetak() int }
     Motif <|-- MotifFlora
     Motif <|-- MotifFauna
     Motif <|-- MotifGeometris
-
+    class Potongan {
+        -Motif motif
+        -int rotasi
+        +Motif Motif
+        +Rotasi int
+        +Putar()
+        +ToString() string
+    }
+    Potongan o-- Motif : memiliki
     class Susunan {
-        -List~Motif~ _isi
-        +Isi IReadOnlyList~Motif~
-        +Taruh(Motif, int, int)
+        -List~Potongan~ _isi
+        +Isi IReadOnlyList~Potongan~
+        +Taruh(Potongan, int, int)
         +Angkat(int, int)
     }
-    Susunan o-- Motif : memiliki
-
+    Susunan o-- Potongan : memiliki
     class IKaidah {
         <<interface>>
         +Nama string
         +Periksa(Susunan) HasilPeriksa
     }
-    class KaidahPengulangan {
-        +Periksa(Susunan) HasilPeriksa
-    }
-    class KaidahSimetri {
-        +Periksa(Susunan) HasilPeriksa
-    }
+    class KaidahPengulangan { +Periksa(Susunan) HasilPeriksa }
+    class KaidahSimetri { +Periksa(Susunan) HasilPeriksa }
+    class KaidahKeseimbangan { +Periksa(Susunan) HasilPeriksa }
     IKaidah <|.. KaidahPengulangan
     IKaidah <|.. KaidahSimetri
-
+    IKaidah <|.. KaidahKeseimbangan
     class Tantangan {
         -IKaidah _kaidah
         +Susunan Susunan
@@ -93,17 +91,47 @@ classDiagram
     }
     Tantangan --> IKaidah : memakai
     Tantangan *-- Susunan : memiliki
+    class MotifTidakMuatException { +MotifTidakMuatException(string) }
+    class KaidahTidakDikenalException { +KaidahTidakDikenalException(string) }
+    Exception <|-- MotifTidakMuatException
+    Exception <|-- KaidahTidakDikenalException
+```
 
+### level, butir latihan, dan sesi
+```mermaid
+classDiagram
+    direction TB
     class Level {
-        -List~Tantangan~ _daftar
+        -List~Tantangan~ _tantangan
+        -List~Soal~ _soal
         +Nomor int
         +Terbuka bool
-        +Daftar IReadOnlyList~Tantangan~
+        +Tantangan IReadOnlyList~Tantangan~
+        +Soal IReadOnlyList~Soal~
         +event SkorBerubah
         +event LevelSelesai
     }
+    class Tantangan { +Periksa() HasilPeriksa }
+    class Soal {
+        <<abstract>>
+        -string id
+        -string pertanyaan
+        -string penjelasan
+        +PeriksaJawaban(object)* HasilPeriksa
+        +Petunjuk()* string
+        +ToString() string
+    }
+    class SoalPilihanTunggal { +PeriksaJawaban(object) HasilPeriksa
+        +Petunjuk() string }
+    class SoalSeleksiGambar { +PeriksaJawaban(object) HasilPeriksa
+        +Petunjuk() string }
+    class SoalMenjodohkan { +PeriksaJawaban(object) HasilPeriksa
+        +Petunjuk() string }
+    Soal <|-- SoalPilihanTunggal
+    Soal <|-- SoalSeleksiGambar
+    Soal <|-- SoalMenjodohkan
     Level o-- Tantangan : memiliki
-
+    Level o-- Soal : memiliki
     class SesiLatihan {
         <<IDisposable>>
         -IPenyimpanan _penyimpanan
@@ -115,20 +143,15 @@ classDiagram
         +Muat(string) string
         +Simpan(string, string)
     }
+    class PenyimpananJson { +Muat(string) string
+        +Simpan(string, string) }
+    class PenyimpananMemori { +Muat(string) string
+        +Simpan(string, string) }
+    IPenyimpanan <|.. PenyimpananJson
+    IPenyimpanan <|.. PenyimpananMemori
     SesiLatihan ..> IPenyimpanan : memakai
     SesiLatihan --> Level : memakai
-
-    class MotifTidakMuatException {
-        +MotifTidakMuatException(string)
-    }
-    class KaidahTidakDikenalException {
-        +KaidahTidakDikenalException(string)
-    }
-    Exception <|-- MotifTidakMuatException
-    Exception <|-- KaidahTidakDikenalException
 ```
-
-TULIS_DI_SINI
 
 ## Cara menjalankan (untuk pengembang)
 
