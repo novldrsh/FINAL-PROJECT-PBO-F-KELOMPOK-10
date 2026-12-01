@@ -1,49 +1,96 @@
 using Aplikasi.Services;
-using Logika.Contoh;
+using Logika;
 
 namespace Aplikasi;
 
 /// <summary>
-/// CONTOH SAJA. Memperlihatkan pola: form disusun lewat kode (tanpa designer), tidak berisi logika
-/// (semuanya di proyek Logika), dan menerima penyimpanan lewat konstruktor kelas logika. Ganti isinya
-/// dengan tampilan aplikasi kelompok Anda; hapus bagian yang memakai Logika.Contoh bersama folder itu.
+/// Jendela utama aplikasi Susun Ragam Hias yang berperan sebagai shell navigasi antarlayar.
 /// </summary>
 public class FormUtama : Form
 {
-    private readonly Penghitung _penghitung;
-    private readonly Label _label;
+    private readonly Panel _panelKonten;
+    private readonly IPenyimpanan _penyimpanan;
+
+    public IPenyimpanan Penyimpanan => _penyimpanan;
 
     public FormUtama()
     {
-        _penghitung = new Penghitung(new PenyimpananBerkas("ProyekAkhirContoh"));
+        _penyimpanan = new PenyimpananBerkas("SusunRagamHias");
 
-        Text = "Kerangka Proyek Akhir (contoh)";
-        ClientSize = new Size(480, 240);
+        Text = "Susun Ragam Hias";
+        ClientSize = new Size(1200, 680);
+        MinimumSize = new Size(1024, 640);
         StartPosition = FormStartPosition.CenterScreen;
+        Font = new Font("Segoe UI", 14F);
+        BackColor = Color.FromArgb(248, 246, 240);
 
-        _label = new Label
+        _panelKonten = new Panel
         {
-            AutoSize = true,
-            Font = new Font("Segoe UI", 18),
-            Location = new Point(30, 40),
+            Dock = DockStyle.Fill,
         };
-        var tombol = new Button
-        {
-            Text = "Tambah",
-            Font = new Font("Segoe UI", 14),
-            Size = new Size(160, 52),
-            Location = new Point(30, 130),
-        };
-        tombol.Click += (_, _) =>
-        {
-            _penghitung.Tambah();
-            Perbarui();
-        };
+        Controls.Add(_panelKonten);
 
-        Controls.Add(_label);
-        Controls.Add(tombol);
-        Perbarui();
+        TampilkanLayar(BuatLayarPlaceholder());
     }
 
-    private void Perbarui() => _label.Text = $"Nilai tersimpan: {_penghitung.Nilai}";
+    /// <summary>
+    /// Mengganti layar aktif di dalam panel konten utama dan membersihkan layar sebelumnya.
+    /// </summary>
+    public void TampilkanLayar(UserControl layar)
+    {
+        ArgumentNullException.ThrowIfNull(layar);
+
+        SuspendLayout();
+        _panelKonten.SuspendLayout();
+        try
+        {
+            while (_panelKonten.Controls.Count > 0)
+            {
+                var lama = _panelKonten.Controls[0];
+                _panelKonten.Controls.RemoveAt(0);
+                lama.Dispose();
+            }
+
+            layar.Dock = DockStyle.Fill;
+            _panelKonten.Controls.Add(layar);
+        }
+        finally
+        {
+            _panelKonten.ResumeLayout(true);
+            ResumeLayout(true);
+        }
+    }
+
+    private static UserControl BuatLayarPlaceholder()
+    {
+        var layar = new UserControl
+        {
+            BackColor = Color.FromArgb(248, 246, 240),
+        };
+
+        var labelJudul = new Label
+        {
+            Text = "Susun Ragam Hias",
+            Font = new Font("Segoe UI", 24F, FontStyle.Bold),
+            ForeColor = Color.FromArgb(45, 55, 72),
+            AutoSize = true,
+            Location = new Point(48, 48),
+        };
+
+        var labelInfo = new Label
+        {
+            Text = "Shell navigasi siap digunakan. Layar awal sedang disiapkan.",
+            Font = new Font("Segoe UI", 14F),
+            ForeColor = Color.FromArgb(74, 85, 104),
+            AutoSize = true,
+            Location = new Point(48, 108),
+        };
+
+        layar.Controls.Add(labelJudul);
+        layar.Controls.Add(labelInfo);
+        return layar;
+    }
+//xt = $"Nilai tersimpan: {_penghitung.Nilai}";
+//xt = $"Nilai tersimpan: {_penghitung.Nilai}";
+//xt = $"Nilai tersimpan: {_penghitung.Nilai}";
 }
