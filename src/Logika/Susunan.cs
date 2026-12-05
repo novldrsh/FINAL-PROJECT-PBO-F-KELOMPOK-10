@@ -41,18 +41,18 @@ public class Susunan
 
         PeriksaPosisi(baris, kolom);
 
-        int jumlahPetakDipakai = potongan.MotifDipakai.JumlahPetak;
+                int jumlahPetak = potongan.MotifDipakai.JumlahPetak;
 
-        if (kolom + jumlahPetakDipakai > JumlahKolom)
-            throw new ArgumentException("Motif tidak muat, petak di sebelah kanan tidak cukup.");
+        if (kolom + jumlahPetak > JumlahKolom)
+            throw new TidakMuatException(potongan.MotifDipakai.Nama, jumlahPetak);
 
-        for (int petakKe = 0; petakKe < jumlahPetakDipakai; petakKe++)
+        for (int petakKe = 0; petakKe < jumlahPetak; petakKe++)
         {
             if (_daftarPetak[NomorPetak(baris, kolom + petakKe)] != null)
-                throw new ArgumentException("Petak yang dituju sudah terisi.");
+                throw new PetakTerisiException(baris, kolom + petakKe);
         }
 
-        for (int petakKe = 0; petakKe < jumlahPetakDipakai; petakKe++)
+        for (int petakKe = 0; petakKe < jumlahPetak; petakKe++)
         {
             _daftarPetak[NomorPetak(baris, kolom + petakKe)] = potongan;
         }
