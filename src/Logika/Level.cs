@@ -1,125 +1,107 @@
 namespace Logika;
 
-// Hasil ini baru dibuat ketika seluruh level selesai.
-public sealed record HasilSoal(
-    Soal Soal,
-    IReadOnlyList<string> JawabanSiswa,
-    IReadOnlyList<string> KunciJawaban,
-    bool Benar)
+public class Level
 {
-    public string Pembahasan => Soal.Penjelasan;
-    public int Poin => Benar ? 10 : 0;
-}
+    private const string AwalanSkor = "skor-";
+    private const string AwalanTuntas = "tuntas-";
+    private const string NilaiTuntas = "ya";
+    private const int PoinSusunan = 10;
+    private const int PoinTebakan = 10;
 
-public sealed class Level
-{
     private readonly IPenyimpanan _penyimpanan;
-    private readonly IReadOnlyList<Soal> _daftarSoal;
-    private readonly Dictionary<string, IReadOnlyList<string>> _jawaban = new(StringComparer.Ordinal);
-    private int _indeks;
+    private readonly List<Tantangan> _daftarTantangan;
+    private readonly HashSet<Tantangan> _susunanDihitung;
+    private readonly HashSet<Tantangan> _tebakanDihitung;
 
-    public int Nomor { get; }
-    public string Nama => $"Level {Nomor}";
-    public IReadOnlyList<Soal> DaftarSoal => _daftarSoal;
-    public int Indeks => _indeks;
-    public Soal SoalAktif => _daftarSoal[_indeks];
-    public int JumlahDijawab => _daftarSoal.Count(s => SudahDijawab(s.Id));
-    public bool BisaSelesai => !Selesai && JumlahDijawab == _daftarSoal.Count;
-    public bool Selesai { get; private set; }
-    public IReadOnlyList<HasilSoal> HasilAkhir { get; private set; } = Array.Empty<HasilSoal>();
-    public int JumlahBenar => HasilAkhir.Count(h => h.Benar);
-    public int JumlahSalah => HasilAkhir.Count(h => !h.Benar);
-    public int Skor => JumlahBenar * 10;
+    public string Nama { get; private set; }
+
+    public int Skor { get; private set; }
+
     public int SkorTerbaik { get; private set; }
-    public bool Tuntas => Selesai && JumlahBenar == _daftarSoal.Count;
-    public bool PernahTuntas { get; private set; }
-    public event EventHandler? SkorBerubah;
-    public event EventHandler? LevelSelesai;
 
-    public Level(int nomor, IPenyimpanan penyimpanan, IEnumerable<Soal> soal)
+    public bool Tuntas { get; private set; }
+
+    public Level(string nama, IPenyimpanan penyimpanan)
     {
-        if (nomor is < 1 or > 3) throw new ArgumentOutOfRangeException(nameof(nomor));
-        ArgumentNullException.ThrowIfNull(penyimpanan);
-        ArgumentNullException.ThrowIfNull(soal);
-        var daftar = soal.ToArray();
-        if (daftar.Length != 10 || daftar.Any(x => x is null) ||
-            daftar.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != 10 ||
-            daftar.Count(x => x.Jenis == JenisSoal.PilihanTunggal) != 5 ||
-            daftar.Count(x => x.Jenis == JenisSoal.SeleksiGambar) != 2 ||
-            daftar.Count(x => x.Jenis == JenisSoal.Menjodohkan) != 3)
-            throw new ArgumentException("Setiap level harus berisi 5 PG, 2 seleksi gambar, dan 3 menjodohkan.", nameof(soal));
-        Nomor = nomor;
+        if (string.IsNullOrWhiteSpace(nama))
+            throw new ArgumentException("Nama level tidak boleh kosong.", nameof(nama));
+
+        if (penyimpanan == null)
+            throw new ArgumentNullException(nameof(penyimpanan));
+
+        Nama = nama;
         _penyimpanan = penyimpanan;
-        _daftarSoal = Array.AsReadOnly(daftar);
-        SkorTerbaik = MuatAngka($"skor-kuis-{Nomor}", 0, 0, 100);
-        PernahTuntas = penyimpanan.Muat($"tuntas-kuis-{Nomor}") == "ya";
+        _daftarTantangan = new List<Tantangan>();
+        _susunanDihitung = new HashSet<Tantangan>();
+        _tebakanDihitung = new HashSet<Tantangan>();
+
+        string? skorLama = penyimpanan.Muat(AwalanSkor + nama);
+        if (int.TryParse(skorLama, out int skor))
+            SkorTerbaik = skor;
+
+        Tuntas = penyimpanan.Muat(AwalanTuntas + nama) == NilaiTuntas;
     }
 
-    // Menyimpan pilihan soal aktif, tanpa memeriksa kunci atau mengubah skor.
-    public bool SimpanJawaban(IEnumerable<string> jawaban)
+    public IReadOnlyList<Tantangan> DaftarTantangan
     {
-        if (Selesai) return false;
-        ArgumentNullException.ThrowIfNull(jawaban);
-        _jawaban[SoalAktif.Id] = Array.AsReadOnly(jawaban.Distinct(StringComparer.Ordinal).ToArray());
-        return true;
+        get { return _daftarTantangan; }
     }
 
-    public IReadOnlyList<string> AmbilJawaban(string id) =>
-        _jawaban.TryGetValue(id, out var jawaban) ? jawaban : Array.Empty<string>();
-
-    public bool SudahDijawab(string id)
+    public void Tambah(Tantangan tantangan)
     {
-        var soal = _daftarSoal.FirstOrDefault(s => s.Id == id);
-        return soal is not null && soal.JawabanLengkap(AmbilJawaban(id));
+        if (tantangan == null)
+            throw new ArgumentNullException(nameof(tantangan));
+
+        tantangan.JawabanDiperiksa += CatatHasil;
+        _daftarTantangan.Add(tantangan);
     }
 
-    public bool PindahKe(int indeks)
+    private void CatatHasil(object? pengirim, HasilPeriksa hasil)
     {
-        if (Selesai || indeks < 0 || indeks >= _daftarSoal.Count) return false;
-        _indeks = indeks;
-        return true;
-    }
+        if (!hasil.Berhasil)
+            return;
 
-    public bool Berikutnya() => PindahKe(_indeks + 1);
-    public bool Sebelumnya() => PindahKe(_indeks - 1);
+        Tantangan? tantangan = pengirim as Tantangan;
+        if (tantangan == null)
+            return;
 
-    // Satu kali penilaian, hanya setelah semua jawaban lengkap.
-    public bool Selesaikan()
-    {
-        if (!BisaSelesai) return false;
-        var hasil = new List<HasilSoal>();
-        foreach (var soal in _daftarSoal)
+        if (tantangan.SusunanBenar && !_susunanDihitung.Contains(tantangan))
         {
-            var jawaban = AmbilJawaban(soal.Id);
-            var diperiksa = soal.PeriksaJawaban(jawaban);
-            hasil.Add(new HasilSoal(soal, jawaban, soal.AmbilKunci(), diperiksa.Berhasil));
+            _susunanDihitung.Add(tantangan);
+            Skor += PoinSusunan;
         }
-        HasilAkhir = hasil.AsReadOnly();
-        Selesai = true;
-        SimpanProgres();
-        SkorBerubah?.Invoke(this, EventArgs.Empty);
-        LevelSelesai?.Invoke(this, EventArgs.Empty);
-        return true;
-    }
 
-    private void SimpanProgres()
-    {
-        if (Skor > SkorTerbaik)
+        if (tantangan.TebakanBenar && !_tebakanDihitung.Contains(tantangan))
         {
-            _penyimpanan.Simpan($"skor-kuis-{Nomor}", Skor.ToString());
-            SkorTerbaik = Skor;
+            _tebakanDihitung.Add(tantangan);
+            Skor += PoinTebakan;
         }
-        int bintang = SkorTerbaik >= 100 ? 3 : SkorTerbaik >= 80 ? 2 : SkorTerbaik >= 50 ? 1 : 0;
-        _penyimpanan.Simpan($"bintangLevel{Nomor}",
-            Math.Max(bintang, MuatAngka($"bintangLevel{Nomor}", 0, 0, 3)).ToString());
-        if (!Tuntas) return;
 
-        _penyimpanan.Simpan($"tuntas-kuis-{Nomor}", "ya");
-        PernahTuntas = true;
-        int terbuka = Math.Max(MuatAngka("levelTerbuka", 1, 1, 3), Math.Min(3, Nomor + 1));
-        _penyimpanan.Simpan("levelTerbuka", terbuka.ToString());
+        SimpanSkor();
+        PeriksaTuntas();
     }
 
-    private int MuatAngka(string kunci, int baku, int min, int max) =>
-        int.TryParse(_penyimpanan.Muat(kunci), out int n) ? Math.Clamp(n, min, max) : baku;
+    private void SimpanSkor()
+    {
+        if (Skor <= SkorTerbaik)
+            return;
+
+        SkorTerbaik = Skor;
+        _penyimpanan.Simpan(AwalanSkor + Nama, SkorTerbaik.ToString());
+    }
+
+    private void PeriksaTuntas()
+    {
+        if (Tuntas)
+            return;
+
+        foreach (Tantangan tantangan in _daftarTantangan)
+        {
+            if (!tantangan.Tuntas)
+                return;
+        }
+
+        Tuntas = true;
+        _penyimpanan.Simpan(AwalanTuntas + Nama, NilaiTuntas);
+    }
 }

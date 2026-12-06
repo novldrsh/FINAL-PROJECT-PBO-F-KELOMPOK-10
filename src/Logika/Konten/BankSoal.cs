@@ -2,14 +2,14 @@ namespace Logika;
 
 public static class BankSoal
 {
-    public static Level BuatLevel(int nomor, IPenyimpanan penyimpanan)
+    public static Kuis BuatLevel(int nomor, IPenyimpanan penyimpanan)
     {
         ArgumentNullException.ThrowIfNull(penyimpanan);
         return nomor switch
         {
-            1 => new Level(1, penyimpanan, Level1.Buat()),
-            2 => new Level(2, penyimpanan, Level2.Buat()),
-            3 => new Level(3, penyimpanan, Level3.Buat()),
+            1 => new Kuis(1, penyimpanan, Level1.Buat()),
+            2 => new Kuis(2, penyimpanan, Level2.Buat()),
+            3 => new Kuis(3, penyimpanan, Level3.Buat()),
             _ => throw new ArgumentOutOfRangeException(nameof(nomor))
         };
     }
