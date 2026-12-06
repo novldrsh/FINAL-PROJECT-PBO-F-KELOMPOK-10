@@ -9,26 +9,26 @@ public class KaidahPengulangan : IKaidah
 
     public HasilPeriksa Periksa(Susunan susunan)
     {
-        bool adaBarisPenuh = false;
+        bool adaPenuh = false;
 
         for (int baris = 0; baris < susunan.JumlahBaris; baris++)
         {
-            if (!BarisTerisiPenuh(susunan, baris))
+            if (!BarisPenuh(susunan, baris))
                 continue;
 
-            adaBarisPenuh = true;
+            adaPenuh = true;
 
-            if (!SeparuhKiriSamaDenganKanan(susunan, baris))
-                return new HasilPeriksa(false, $"Baris {baris + 1} belum berulang. Pola di sebelah kiri harus diulang sama persis di sebelah kanan.");
+            if (!PolaBerulang(susunan, baris))
+                return new HasilPeriksa(false, $"Baris {baris + 1} belum berulang. Pola di awal baris harus diulang terus sampai ujung kanan.");
         }
 
-        if (!adaBarisPenuh)
+        if (!adaPenuh)
             return new HasilPeriksa(false, "Barisnya belum penuh. Isi satu baris sampai habis dulu, baru polanya kelihatan.");
 
         return new HasilPeriksa(true, "Bagus, polanya sudah berulang dengan rapi.");
     }
 
-    private bool BarisTerisiPenuh(Susunan susunan, int baris)
+    private bool BarisPenuh(Susunan susunan, int baris)
     {
         for (int kolom = 0; kolom < susunan.JumlahKolom; kolom++)
         {
@@ -39,14 +39,25 @@ public class KaidahPengulangan : IKaidah
         return true;
     }
 
-    private bool SeparuhKiriSamaDenganKanan(Susunan susunan, int baris)
+    private bool PolaBerulang(Susunan susunan, int baris)
     {
-        int lebarSeparuh = susunan.JumlahKolom / 2;
+        int separuh = susunan.JumlahKolom / 2;
 
-        for (int kolom = 0; kolom < lebarSeparuh; kolom++)
+        for (int panjang = 1; panjang <= separuh; panjang++)
         {
-            Potongan? petakKiri = susunan.AmbilPetak(baris, kolom);
-            Potongan? petakKanan = susunan.AmbilPetak(baris, kolom + lebarSeparuh);
+            if (BerulangTiap(susunan, baris, panjang))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool BerulangTiap(Susunan susunan, int baris, int panjang)
+    {
+        for (int kolom = panjang; kolom < susunan.JumlahKolom; kolom++)
+        {
+            Potongan? petakKiri = susunan.AmbilPetak(baris, kolom - panjang);
+            Potongan? petakKanan = susunan.AmbilPetak(baris, kolom);
 
             if (petakKiri == null || petakKanan == null)
                 return false;
