@@ -2,17 +2,24 @@ namespace Logika;
 
 public class Level
 {
-    private const string AwalanKunci = "skor-";
+    private const string AwalanSkor = "skor-";
+    private const string AwalanTuntas = "tuntas-";
+    private const string NilaiTuntas = "ya";
+    private const int PoinSusunan = 10;
+    private const int PoinTebakan = 10;
 
     private readonly IPenyimpanan _penyimpanan;
     private readonly List<Tantangan> _daftarTantangan;
-    private readonly HashSet<Tantangan> _selesai;
+    private readonly HashSet<Tantangan> _susunanDihitung;
+    private readonly HashSet<Tantangan> _tebakanDihitung;
 
     public string Nama { get; private set; }
 
-    public int JumlahBenar { get; private set; }
+    public int Skor { get; private set; }
 
     public int SkorTerbaik { get; private set; }
+
+    public bool Tuntas { get; private set; }
 
     public Level(string nama, IPenyimpanan penyimpanan)
     {
@@ -25,11 +32,14 @@ public class Level
         Nama = nama;
         _penyimpanan = penyimpanan;
         _daftarTantangan = new List<Tantangan>();
-        _selesai = new HashSet<Tantangan>();
+        _susunanDihitung = new HashSet<Tantangan>();
+        _tebakanDihitung = new HashSet<Tantangan>();
 
-        string? skorLama = penyimpanan.Muat(AwalanKunci + nama);
+        string? skorLama = penyimpanan.Muat(AwalanSkor + nama);
         if (int.TryParse(skorLama, out int skor))
             SkorTerbaik = skor;
+
+        Tuntas = penyimpanan.Muat(AwalanTuntas + nama) == NilaiTuntas;
     }
 
     public IReadOnlyList<Tantangan> DaftarTantangan
@@ -55,16 +65,43 @@ public class Level
         if (tantangan == null)
             return;
 
-        if (_selesai.Contains(tantangan))
+        if (tantangan.SusunanBenar && !_susunanDihitung.Contains(tantangan))
+        {
+            _susunanDihitung.Add(tantangan);
+            Skor += PoinSusunan;
+        }
+
+        if (tantangan.TebakanBenar && !_tebakanDihitung.Contains(tantangan))
+        {
+            _tebakanDihitung.Add(tantangan);
+            Skor += PoinTebakan;
+        }
+
+        SimpanSkor();
+        PeriksaTuntas();
+    }
+
+    private void SimpanSkor()
+    {
+        if (Skor <= SkorTerbaik)
             return;
 
-        _selesai.Add(tantangan);
-        JumlahBenar++;
+        SkorTerbaik = Skor;
+        _penyimpanan.Simpan(AwalanSkor + Nama, SkorTerbaik.ToString());
+    }
 
-        if (JumlahBenar > SkorTerbaik)
+    private void PeriksaTuntas()
+    {
+        if (Tuntas)
+            return;
+
+        foreach (Tantangan tantangan in _daftarTantangan)
         {
-            SkorTerbaik = JumlahBenar;
-            _penyimpanan.Simpan(AwalanKunci + Nama, SkorTerbaik.ToString());
+            if (!tantangan.Tuntas)
+                return;
         }
+
+        Tuntas = true;
+        _penyimpanan.Simpan(AwalanTuntas + Nama, NilaiTuntas);
     }
 }
