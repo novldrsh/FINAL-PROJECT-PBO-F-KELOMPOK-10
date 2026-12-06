@@ -1,3 +1,4 @@
+using Aplikasi.Layar;
 using Aplikasi.Services;
 using Logika;
 
@@ -30,7 +31,7 @@ public class FormUtama : Form
         };
         Controls.Add(_panelKonten);
 
-        TampilkanLayar(BuatLayarPlaceholder());
+        TampilkanLayar(BuatLayarAwal());
     }
 
     /// <summary>
@@ -61,36 +62,33 @@ public class FormUtama : Form
         }
     }
 
-    private static UserControl BuatLayarPlaceholder()
+    private LayarAwal BuatLayarAwal()
     {
-        var layar = new UserControl
-        {
-            BackColor = Color.FromArgb(248, 246, 240),
-        };
-
-        var labelJudul = new Label
-        {
-            Text = "Susun Ragam Hias",
-            Font = new Font("Segoe UI", 24F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(45, 55, 72),
-            AutoSize = true,
-            Location = new Point(48, 48),
-        };
-
-        var labelInfo = new Label
-        {
-            Text = "Shell navigasi siap digunakan. Layar awal sedang disiapkan.",
-            Font = new Font("Segoe UI", 14F),
-            ForeColor = Color.FromArgb(74, 85, 104),
-            AutoSize = true,
-            Location = new Point(48, 108),
-        };
-
-        layar.Controls.Add(labelJudul);
-        layar.Controls.Add(labelInfo);
-        return layar;
+        return new LayarAwal(
+            _penyimpanan,
+            saatMulaiLevel: level => MessageBox.Show(
+                this,
+                $"Level {level} dipilih. Layar Kenali Motif dan Layar Menyusun akan dihubungkan pada PR berikutnya.",
+                "Susun Ragam Hias",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information),
+            saatBukaLatihan: () => MessageBox.Show(
+                this,
+                "Layar Latihan Soal akan dihubungkan pada PR berikutnya.",
+                "Susun Ragam Hias",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information),
+            saatPilihKategori: kategori => MessageBox.Show(
+                this,
+                $"Kategori motif \"{kategori}\" dipilih. Layar Kenali Motif akan dihubungkan pada PR berikutnya.",
+                "Susun Ragam Hias",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information),
+            saatPilihLangkah: langkah => MessageBox.Show(
+                this,
+                $"Langkah \"{langkah}\" dipilih. Layar tujuan akan dihubungkan pada PR berikutnya.",
+                "Susun Ragam Hias",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information));
     }
-//xt = $"Nilai tersimpan: {_penghitung.Nilai}";
-//xt = $"Nilai tersimpan: {_penghitung.Nilai}";
-//xt = $"Nilai tersimpan: {_penghitung.Nilai}";
 }
