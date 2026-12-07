@@ -24,7 +24,18 @@
 
 - Mata pelajaran dan jenjang: TULIS_DI_SINI
 - Tujuan belajar: TULIS_DI_SINI
-- Cakupan materi (dan sumber rujukannya): TULIS_DI_SINI
+- Cakupan materi (dan sumber rujukannya): Ragam hias flora dan fauna, unsur seni rupa, serta prinsip komposisi, proporsi, simetri, keseimbangan, kesatuan, kontras, dan tekstur.
+
+### Sumber rujukan soal kuis
+
+SMP Al Falah Deltasari. (2026). **Asesmen Sumatif Akhir Semester 1, Seni Budaya dan Keterampilan, Kelas VII, Tahun Ajaran 2026/2027.**
+
+- Dokumen: `Soal ASAS Ganjil SBK (Kelas 7) 26-27.docx`.
+- Dokumen diperoleh dari guru sebagai rujukan penyusunan bank soal.
+- Soal pilihan ganda menggunakan soal asli dan hasil adaptasi.
+- Soal seleksi gambar dan menjodohkan dikembangkan berdasarkan materi yang relevan.
+- Aset gambar dibuat dengan bantuan AI.
+- Dokumen asesmen asli tidak disertakan dalam repository.
 - Cara menjalankan dan memakai: TULIS_DI_SINI
 
 ## Rancangan

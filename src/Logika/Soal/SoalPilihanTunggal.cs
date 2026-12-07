@@ -2,6 +2,8 @@ namespace Logika;
 
 public sealed class SoalPilihanTunggal : Soal
 {
+    private const int JumlahOpsi = 4;
+
     private readonly string _kunciId;
     public IReadOnlyList<OpsiSoal> Opsi { get; }
     public override JenisSoal Jenis => JenisSoal.PilihanTunggal;
@@ -12,7 +14,7 @@ public sealed class SoalPilihanTunggal : Soal
         : base(id, pertanyaan, penjelasan, sumber)
     {
         Opsi = Bekukan(opsi, x => x.Id);
-        if (Opsi.Count != 4 || Opsi.Any(x => string.IsNullOrWhiteSpace(x.Teks)))
+        if (Opsi.Count != JumlahOpsi || Opsi.Any(x => string.IsNullOrWhiteSpace(x.Teks)))
             throw new ArgumentException("Opsi harus berjumlah empat.", nameof(opsi));
         if (!Opsi.Any(x => x.Id == kunciId))
             throw new ArgumentException("Kunci jawaban tidak sesuai.", nameof(kunciId));
