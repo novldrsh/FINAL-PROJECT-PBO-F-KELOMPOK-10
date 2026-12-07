@@ -313,3 +313,160 @@ public class LingkaranIkon : Control
         }
     }
 }
+
+public enum JenisIkonKotak
+{
+    Buku,
+    Grid,
+    Centang,
+    Bintang,
+}
+
+/// <summary>
+/// Lencana persegi bersudut membulat (48x48) berisi ikon vektor putih sesuai desain Figma.
+/// </summary>
+public class KotakIkon : Control
+{
+    public Color WarnaLatar { get; set; } = TemaAplikasi.AccentPrimary;
+    public Color WarnaIkon { get; set; } = TemaAplikasi.AccentOnPrimary;
+    public int RadiusSudut { get; set; } = 12;
+    public JenisIkonKotak Jenis { get; set; } = JenisIkonKotak.Grid;
+
+    public KotakIkon()
+    {
+        DoubleBuffered = true;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        Size = new Size(48, 48);
+        BackColor = Color.Transparent;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        var rect = new RectangleF(0.5F, 0.5F, Width - 1.5F, Height - 1.5F);
+        using var path = TemaAplikasi.BuatJalurBulat(rect, RadiusSudut);
+        using var bg = new SolidBrush(WarnaLatar);
+        e.Graphics.FillPath(bg, path);
+
+        switch (Jenis)
+        {
+            case JenisIkonKotak.Buku:
+                TemaAplikasi.GambarIkonBuku(e.Graphics, rect, WarnaIkon);
+                break;
+            case JenisIkonKotak.Centang:
+                TemaAplikasi.GambarIkonCentang(e.Graphics, rect, WarnaIkon);
+                break;
+            case JenisIkonKotak.Bintang:
+                TemaAplikasi.GambarIkonBintang(e.Graphics, rect, WarnaIkon);
+                break;
+            default:
+                TemaAplikasi.GambarIkonGrid(e.Graphics, rect, WarnaIkon);
+                break;
+        }
+    }
+}
+
+/// <summary>
+/// Diagram petak mini untuk menggambarkan kaidah Pengulangan, Simetri, dan Keseimbangan.
+/// </summary>
+public class DiagramKaidahMini : Control
+{
+    public string KodeKaidah { get; set; } = "pengulangan";
+    public bool Aktif { get; set; } = true;
+    public bool DuaBaris { get; set; }
+
+    public DiagramKaidahMini()
+    {
+        DoubleBuffered = true;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+        var kotakLuar = new RectangleF(0.5F, 0.5F, Width - 1.5F, Height - 1.5F);
+        using var pathLuar = TemaAplikasi.BuatJalurBulat(kotakLuar, 12F);
+        using var bgLuar = new SolidBrush(Aktif ? TemaAplikasi.BgCanvas : TemaAplikasi.BgMuted);
+        using var tepiLuar = new Pen(TemaAplikasi.BorderHairline, 1F);
+        e.Graphics.FillPath(bgLuar, pathLuar);
+        e.Graphics.DrawPath(tepiLuar, pathLuar);
+
+        int jmlBaris = DuaBaris ? 2 : 1;
+        int jmlKolom = 4;
+        bool adaSumbu = KodeKaidah is "simetri" or "keseimbangan";
+        float sumbuGap = adaSumbu ? 12F : 0F;
+        float celah = 6F;
+
+        float ukuran = Math.Min(
+            (Width - 24F - celah * (jmlKolom - 1) - sumbuGap) / jmlKolom,
+            (Height - 16F - celah * (jmlBaris - 1)) / jmlBaris);
+        ukuran = Math.Clamp(ukuran, 24F, 44F);
+
+        float totalW = ukuran * jmlKolom + celah * (jmlKolom - 1) + sumbuGap;
+        float totalH = ukuran * jmlBaris + celah * (jmlBaris - 1);
+        float startX = (Width - totalW) / 2F;
+        float startY = (Height - totalH) / 2F;
+
+        string[,] pola = KodeKaidah switch
+        {
+            "simetri" => new[,]
+            {
+                { "flora", "geometris", "geometris", "flora" },
+                { "fauna", "flora", "flora", "fauna" },
+            },
+            "keseimbangan" => new[,]
+            {
+                { "geometris", "", "flora", "flora" },
+                { "flora", "flora", "", "geometris" },
+            },
+            _ => new[,]
+            {
+                { "flora", "geometris", "flora", "geometris" },
+                { "geometris", "flora", "geometris", "flora" },
+            },
+        };
+
+        if (adaSumbu)
+        {
+            float sx = startX + ukuran * 2 + celah + sumbuGap / 2F;
+            using var sumbuPen = new Pen(Aktif ? TemaAplikasi.AccentPrimary : TemaAplikasi.BorderStrong, 2F);
+            e.Graphics.DrawLine(sumbuPen, sx, startY - 2F, sx, startY + totalH + 2F);
+        }
+
+        for (int r = 0; r < jmlBaris; r++)
+        {
+            for (int c = 0; c < jmlKolom; c++)
+            {
+                float extraX = adaSumbu && c >= 2 ? sumbuGap : 0F;
+                float x = startX + c * (ukuran + celah) + extraX;
+                float y = startY + r * (ukuran + celah);
+                var sel = new RectangleF(x, y, ukuran, ukuran);
+                string isi = pola[r, c];
+
+                Color bgSel = string.IsNullOrEmpty(isi)
+                    ? TemaAplikasi.BgSurface
+                    : (Aktif ? TemaAplikasi.CellPlacedBg : TemaAplikasi.BgSubtle);
+                Color tepiSel = string.IsNullOrEmpty(isi)
+                    ? TemaAplikasi.BorderHairline
+                    : (Aktif ? TemaAplikasi.CellPlacedBorder : TemaAplikasi.BorderHairline);
+
+                using var pSel = TemaAplikasi.BuatJalurBulat(sel, 6F);
+                using var bSel = new SolidBrush(bgSel);
+                using var penSel = new Pen(tepiSel, 1F);
+                e.Graphics.FillPath(bSel, pSel);
+                e.Graphics.DrawPath(penSel, pSel);
+
+                if (!string.IsNullOrEmpty(isi))
+                {
+                    TemaAplikasi.GambarIkonMotif(
+                        e.Graphics,
+                        isi,
+                        sel,
+                        Aktif ? TemaAplikasi.TextPrimary : TemaAplikasi.TextMuted);
+                }
+            }
+        }
+    }
+}
