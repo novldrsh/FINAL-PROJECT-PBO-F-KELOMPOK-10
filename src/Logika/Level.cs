@@ -12,6 +12,7 @@ public class Level
     private readonly List<Tantangan> _daftarTantangan;
     private readonly HashSet<Tantangan> _susunanDihitung;
     private readonly HashSet<Tantangan> _tebakanDihitung;
+    private bool _selesaiDiSesiIni;
 
     public string Nama { get; private set; }
 
@@ -20,6 +21,21 @@ public class Level
     public int SkorTerbaik { get; private set; }
 
     public bool Tuntas { get; private set; }
+
+    public event EventHandler? SkorBerubah;
+
+    public event EventHandler? LevelSelesai;
+
+    public static bool Terbuka(string? namaLevelSebelumnya, IPenyimpanan penyimpanan)
+    {
+        if (penyimpanan == null)
+            throw new ArgumentNullException(nameof(penyimpanan));
+
+        if (string.IsNullOrWhiteSpace(namaLevelSebelumnya))
+            return true;
+
+        return penyimpanan.Muat(AwalanTuntas + namaLevelSebelumnya) == NilaiTuntas;
+    }
 
     public Level(string nama, IPenyimpanan penyimpanan)
     {
@@ -65,6 +81,8 @@ public class Level
         if (tantangan == null)
             return;
 
+        int skorSebelum = Skor;
+
         if (tantangan.SusunanBenar && !_susunanDihitung.Contains(tantangan))
         {
             _susunanDihitung.Add(tantangan);
@@ -78,6 +96,9 @@ public class Level
         }
 
         SimpanSkor();
+        if (Skor != skorSebelum)
+            SkorBerubah?.Invoke(this, EventArgs.Empty);
+
         PeriksaTuntas();
     }
 
@@ -92,7 +113,7 @@ public class Level
 
     private void PeriksaTuntas()
     {
-        if (Tuntas)
+        if (_selesaiDiSesiIni || _daftarTantangan.Count == 0)
             return;
 
         foreach (Tantangan tantangan in _daftarTantangan)
@@ -101,7 +122,13 @@ public class Level
                 return;
         }
 
-        Tuntas = true;
-        _penyimpanan.Simpan(AwalanTuntas + Nama, NilaiTuntas);
+        _selesaiDiSesiIni = true;
+        if (!Tuntas)
+        {
+            Tuntas = true;
+            _penyimpanan.Simpan(AwalanTuntas + Nama, NilaiTuntas);
+        }
+
+        LevelSelesai?.Invoke(this, EventArgs.Empty);
     }
 }
