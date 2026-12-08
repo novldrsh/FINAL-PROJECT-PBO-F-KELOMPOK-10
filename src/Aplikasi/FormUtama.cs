@@ -1,3 +1,4 @@
+using Aplikasi.Komponen;
 using Aplikasi.Layar;
 using Aplikasi.Services;
 using Logika;
@@ -23,7 +24,7 @@ public class FormUtama : Form
         MinimumSize = new Size(1024, 640);
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 14F);
-        BackColor = Color.FromArgb(248, 246, 240);
+        BackColor = TemaAplikasi.BgCanvas;
 
         _panelKonten = new Panel
         {
@@ -31,7 +32,7 @@ public class FormUtama : Form
         };
         Controls.Add(_panelKonten);
 
-        TampilkanLayar(BuatLayarAwal());
+        BukaBeranda();
     }
 
     /// <summary>
@@ -62,33 +63,74 @@ public class FormUtama : Form
         }
     }
 
-    private LayarAwal BuatLayarAwal()
+    private void BukaBeranda()
     {
-        return new LayarAwal(
+        TampilkanLayar(new LayarAwal(
             _penyimpanan,
-            saatMulaiLevel: level => MessageBox.Show(
-                this,
-                $"Level {level} dipilih. Layar Kenali Motif dan Layar Menyusun akan dihubungkan pada PR berikutnya.",
-                "Susun Ragam Hias",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information),
-            saatBukaLatihan: () => MessageBox.Show(
-                this,
-                "Layar Latihan Soal akan dihubungkan pada PR berikutnya.",
-                "Susun Ragam Hias",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information),
-            saatPilihKategori: kategori => MessageBox.Show(
-                this,
-                $"Kategori motif \"{kategori}\" dipilih. Layar Kenali Motif akan dihubungkan pada PR berikutnya.",
-                "Susun Ragam Hias",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information),
-            saatPilihLangkah: langkah => MessageBox.Show(
-                this,
-                $"Langkah \"{langkah}\" dipilih. Layar tujuan akan dihubungkan pada PR berikutnya.",
-                "Susun Ragam Hias",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information));
+            saatBukaMateri: BukaMateri,
+            saatBukaSusun: BukaPilihLevelSusun,
+            saatBukaLatihan: BukaPilihLevelKuis));
+    }
+
+    private void BukaMateri()
+    {
+        TampilkanLayar(new LayarMateri(_penyimpanan, saatKembali: BukaBeranda));
+    }
+
+    private void BukaPilihLevelSusun()
+    {
+        TampilkanLayar(new LayarPilihLevelSusun(
+            _penyimpanan,
+            saatKembali: BukaBeranda,
+            saatMulaiLevel: BukaSusun));
+    }
+
+    private void BukaSusun(int nomorLevel)
+    {
+        TampilkanLayar(new LayarSusun(
+            nomorLevel,
+            _penyimpanan,
+            saatKembaliPilihLevel: BukaPilihLevelSusun,
+            saatLevelSelesai: (nomor, skor, jumlahSoal) =>
+                BukaLevelSusunSelesai(nomor, skor, jumlahSoal)));
+    }
+
+    private void BukaLevelSusunSelesai(int nomorLevel, int skorTotal, int jumlahSoal)
+    {
+        TampilkanLayar(new LayarLevelSusunSelesai(
+            nomorLevel,
+            skorTotal,
+            jumlahSoal,
+            _penyimpanan,
+            saatUlangi: () => BukaSusun(nomorLevel),
+            saatLevelBerikutnya: BukaSusun,
+            saatBeranda: BukaBeranda));
+    }
+
+    private void BukaPilihLevelKuis()
+    {
+        TampilkanLayar(new LayarPilihLevelKuis(
+            _penyimpanan,
+            saatKembali: BukaBeranda,
+            saatMulaiKuis: BukaKuis));
+    }
+
+    private void BukaKuis(int nomorLevel)
+    {
+        TampilkanLayar(new LayarKuis(
+            nomorLevel,
+            _penyimpanan,
+            saatKembaliPilihLevel: BukaPilihLevelKuis,
+            saatKuisSelesai: BukaKuisSelesai));
+    }
+
+    private void BukaKuisSelesai(Kuis kuis)
+    {
+        TampilkanLayar(new LayarKuisSelesai(
+            kuis,
+            _penyimpanan,
+            saatUlangi: () => BukaKuis(kuis.Nomor),
+            saatLevelBerikutnya: BukaKuis,
+            saatBeranda: BukaBeranda));
     }
 }

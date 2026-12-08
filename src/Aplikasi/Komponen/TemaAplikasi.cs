@@ -30,10 +30,29 @@ public static class TemaAplikasi
     public static readonly Color AccentTrack = ColorTranslator.FromHtml("#EAD5BC");
     public static readonly Color AccentOnPrimary = ColorTranslator.FromHtml("#FFFFFF");
 
+    // Aksen Jalur B (Latihan Soal - Hijau Flora)
+    public static readonly Color TrackBPrimary = ColorTranslator.FromHtml("#356343");
+    public static readonly Color TrackBPrimaryHover = ColorTranslator.FromHtml("#284D33");
+    public static readonly Color TrackBTint = ColorTranslator.FromHtml("#ECF3EC");
+    public static readonly Color TrackBBorder = ColorTranslator.FromHtml("#D3E3D4");
+
+    // Aksen Materi Dasar (Biru Tenang)
+    public static readonly Color MateriBg = ColorTranslator.FromHtml("#ECEFF7");
+    public static readonly Color MateriBorder = ColorTranslator.FromHtml("#D3DAEC");
+    public static readonly Color MateriPrimary = ColorTranslator.FromHtml("#3B4B85");
+    public static readonly Color MateriPrimaryHover = ColorTranslator.FromHtml("#2E3B6B");
+
     // Status & bintang
     public static readonly Color StatusStar = ColorTranslator.FromHtml("#D97706");
     public static readonly Color StatusDoneBg = ColorTranslator.FromHtml("#E8F3EB");
     public static readonly Color StatusDoneText = ColorTranslator.FromHtml("#2C633F");
+    public static readonly Color StatusErrorBg = ColorTranslator.FromHtml("#FDECEC");
+    public static readonly Color StatusErrorBorder = ColorTranslator.FromHtml("#F5C2C2");
+    public static readonly Color StatusErrorText = ColorTranslator.FromHtml("#B91C1C");
+
+    // Petak papan susun terisi
+    public static readonly Color CellPlacedBg = ColorTranslator.FromHtml("#FCE59B");
+    public static readonly Color CellPlacedBorder = ColorTranslator.FromHtml("#D9A83A");
 
     // Kategori Motif
     public static readonly Color MotifFloraBg = ColorTranslator.FromHtml("#ECF3EC");
@@ -139,6 +158,199 @@ public static class TemaAplikasi
                 g.FillEllipse(brush, cx - d / 2F, cy + off * 0.7F - d / 2F, d, d);
                 break;
             }
+        }
+    }
+
+    /// <summary>
+    /// Menggambar ikon buku terbuka putih di dalam lencana persegi membulat.
+    /// </summary>
+    public static void GambarIkonBuku(Graphics g, RectangleF area, Color warna)
+    {
+        float cx = area.X + area.Width / 2F;
+        float cy = area.Y + area.Height / 2F;
+        float w = area.Width * 0.24F;
+        float h = area.Height * 0.17F;
+
+        using var pen = new Pen(warna, 2.2F) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        using var linePen = new Pen(warna, 1.5F) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+
+        // Halaman kiri & kanan buku terbuka
+        var kiri = new[]
+        {
+            new PointF(cx, cy - h * 0.65F),
+            new PointF(cx - w * 0.5F, cy - h),
+            new PointF(cx - w, cy - h * 0.85F),
+            new PointF(cx - w, cy + h * 0.85F),
+            new PointF(cx - w * 0.5F, cy + h * 0.75F),
+            new PointF(cx, cy + h),
+        };
+        var kanan = new[]
+        {
+            new PointF(cx, cy - h * 0.65F),
+            new PointF(cx + w * 0.5F, cy - h),
+            new PointF(cx + w, cy - h * 0.85F),
+            new PointF(cx + w, cy + h * 0.85F),
+            new PointF(cx + w * 0.5F, cy + h * 0.75F),
+            new PointF(cx, cy + h),
+        };
+        g.DrawPolygon(pen, kiri);
+        g.DrawPolygon(pen, kanan);
+
+        // Garis tipis isi halaman
+        g.DrawLine(linePen, cx - w * 0.72F, cy - h * 0.25F, cx - w * 0.28F, cy - h * 0.25F);
+        g.DrawLine(linePen, cx - w * 0.72F, cy + h * 0.2F, cx - w * 0.28F, cy + h * 0.2F);
+        g.DrawLine(linePen, cx + w * 0.28F, cy - h * 0.25F, cx + w * 0.72F, cy - h * 0.25F);
+        g.DrawLine(linePen, cx + w * 0.28F, cy + h * 0.2F, cx + w * 0.72F, cy + h * 0.2F);
+    }
+
+    /// <summary>
+    /// Menggambar ikon 4 kotak susunan untuk Jalur Susun Ragam Hias.
+    /// </summary>
+    public static void GambarIkonGrid(Graphics g, RectangleF area, Color warna)
+    {
+        float sq = area.Width * 0.21F;
+        float gap = area.Width * 0.08F;
+        float startX = area.X + (area.Width - (sq * 2 + gap)) / 2F;
+        float startY = area.Y + (area.Height - (sq * 2 + gap)) / 2F;
+
+        using var brush = new SolidBrush(warna);
+        for (int r = 0; r < 2; r++)
+        {
+            for (int c = 0; c < 2; c++)
+            {
+                using var path = BuatJalurBulat(
+                    new RectangleF(startX + c * (sq + gap), startY + r * (sq + gap), sq, sq),
+                    2.5F);
+                g.FillPath(brush, path);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Menggambar ikon centang halus untuk Jalur Latihan Soal.
+    /// </summary>
+    public static void GambarIkonCentang(Graphics g, RectangleF area, Color warna)
+    {
+        float cx = area.X + area.Width / 2F;
+        float cy = area.Y + area.Height / 2F;
+        float u = area.Width * 0.22F;
+
+        using var pen = new Pen(warna, 3.0F) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        g.DrawLines(pen, new[]
+        {
+            new PointF(cx - u, cy + u * 0.05F),
+            new PointF(cx - u * 0.2F, cy + u * 0.85F),
+            new PointF(cx + u * 1.1F, cy - u * 0.75F),
+        });
+    }
+
+    /// <summary>
+    /// Menggambar ikon bintang 5 sudut untuk layar selesai.
+    /// </summary>
+    public static void GambarIkonBintang(Graphics g, RectangleF area, Color warna)
+    {
+        float cx = area.X + area.Width / 2F;
+        float cy = area.Y + area.Height / 2F;
+        float rLuar = Math.Min(area.Width, area.Height) * 0.32F;
+        float rDalam = rLuar * 0.45F;
+
+        var pts = new PointF[10];
+        for (int i = 0; i < 10; i++)
+        {
+            double sudut = -Math.PI / 2.0 + i * Math.PI / 5.0;
+            float r = i % 2 == 0 ? rLuar : rDalam;
+            pts[i] = new PointF(cx + (float)(Math.Cos(sudut) * r), cy + (float)(Math.Sin(sudut) * r));
+        }
+
+        using var brush = new SolidBrush(warna);
+        g.FillPolygon(brush, pts);
+    }
+
+    /// <summary>
+    /// Menggambar bentuk motif dengan rotasi (0/90/180/270 derajat) dan tanda arah atas
+    /// agar siswa dapat melihat hasil putaran potongan motif di papan susun.
+    /// </summary>
+    public static void GambarMotifTerputar(Graphics g, string namaMotif, string jenisMotif, int rotasi, RectangleF area, Color warna)
+    {
+        var state = g.Save();
+        try
+        {
+            float cx = area.X + area.Width / 2F;
+            float cy = area.Y + area.Height / 2F;
+            g.TranslateTransform(cx, cy);
+            g.RotateTransform(rotasi);
+
+            float r = Math.Min(area.Width, area.Height) * 0.30F;
+            using var brush = new SolidBrush(warna);
+            using var pen = new Pen(warna, 2.0F) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+
+            string kunciNama = namaMotif.ToLowerInvariant();
+            if (kunciNama.Contains("daun") || kunciNama.Contains("sulur"))
+            {
+                // Bentuk daun miring dengan tulang daun
+                var daun = new[]
+                {
+                    new PointF(0, -r * 1.1F),
+                    new PointF(r * 0.85F, 0),
+                    new PointF(0, r * 1.1F),
+                    new PointF(-r * 0.85F, 0),
+                };
+                g.FillClosedCurve(brush, daun, FillMode.Winding, 0.55F);
+                using var tulang = new Pen(CellPlacedBg, 1.8F);
+                g.DrawLine(tulang, 0, -r * 0.7F, 0, r * 0.85F);
+            }
+            else if (kunciNama.Contains("kuncup") || kunciNama.Contains("segitiga"))
+            {
+                var tri = new[]
+                {
+                    new PointF(0, -r * 1.15F),
+                    new PointF(r * 1.05F, r * 0.85F),
+                    new PointF(-r * 1.05F, r * 0.85F),
+                };
+                g.FillPolygon(brush, tri);
+            }
+            else if (kunciNama.Contains("lingkaran"))
+            {
+                g.DrawEllipse(pen, -r, -r, r * 2F, r * 2F);
+                g.FillEllipse(brush, -r * 0.45F, -r * 0.45F, r * 0.9F, r * 0.9F);
+                // Penanda arah rotasi di sisi atas
+                g.FillEllipse(brush, -r * 0.22F, -r * 1.25F, r * 0.44F, r * 0.44F);
+            }
+            else if (kunciNama.Contains("persegi"))
+            {
+                g.DrawRectangle(pen, -r * 0.9F, -r * 0.9F, r * 1.8F, r * 1.8F);
+                g.FillRectangle(brush, -r * 0.45F, -r * 0.45F, r * 0.9F, r * 0.9F);
+                g.FillEllipse(brush, -r * 0.2F, -r * 1.25F, r * 0.4F, r * 0.4F);
+            }
+            else if (kunciNama.Contains("ikan"))
+            {
+                var badan = new[]
+                {
+                    new PointF(r * 1.15F, 0),
+                    new PointF(0, -r * 0.75F),
+                    new PointF(-r * 0.8F, 0),
+                    new PointF(0, r * 0.75F),
+                };
+                var ekor = new[]
+                {
+                    new PointF(-r * 0.65F, 0),
+                    new PointF(-r * 1.25F, -r * 0.65F),
+                    new PointF(-r * 1.25F, r * 0.65F),
+                };
+                g.FillPolygon(brush, badan);
+                g.FillPolygon(brush, ekor);
+            }
+            else
+            {
+                // Default per jenis motif + titik penanda arah atas agar rotasi terlihat
+                string kode = jenisMotif.ToLowerInvariant();
+                GambarIkonMotif(g, kode, new RectangleF(-area.Width / 2F, -area.Height / 2F, area.Width, area.Height), warna);
+                g.FillEllipse(brush, -2.5F, -r * 1.32F, 5F, 5F);
+            }
+        }
+        finally
+        {
+            g.Restore(state);
         }
     }
 }
