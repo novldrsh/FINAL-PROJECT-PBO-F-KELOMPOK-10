@@ -8,11 +8,23 @@ public sealed record HasilSoal(
     bool Benar)
 {
     public string Pembahasan => Soal.Penjelasan;
-    public int Poin => Benar ? 10 : 0;
+    public int Poin => Benar ? Kuis.PoinBenar : 0;
 }
 
 public sealed class Kuis
 {
+    internal const int PoinBenar = 10;
+    private const int JumlahPG = 5;
+    private const int JumlahSG = 2;
+    private const int JumlahMJ = 3;
+    private const int JumlahSoal = JumlahPG + JumlahSG + JumlahMJ;
+    private const int SkorMaksimum = JumlahSoal * PoinBenar;
+    private const int LevelAwal = 1;
+    private const int LevelAkhir = 3;
+    private const int BintangMaksimum = 3;
+    private const int AmbangDuaBintang = 80;
+    private const int AmbangSatuBintang = 50;
+
     private readonly IPenyimpanan _penyimpanan;
     private readonly IReadOnlyList<Soal> _daftarSoal;
     private readonly Dictionary<string, IReadOnlyList<string>> _jawaban = new(StringComparer.Ordinal);
@@ -29,7 +41,7 @@ public sealed class Kuis
     public IReadOnlyList<HasilSoal> HasilAkhir { get; private set; } = Array.Empty<HasilSoal>();
     public int JumlahBenar => HasilAkhir.Count(h => h.Benar);
     public int JumlahSalah => HasilAkhir.Count(h => !h.Benar);
-    public int Skor => JumlahBenar * 10;
+    public int Skor => JumlahBenar * PoinBenar;
     public int SkorTerbaik { get; private set; }
     public bool Tuntas => Selesai && JumlahBenar == _daftarSoal.Count;
     public bool PernahTuntas { get; private set; }
@@ -38,20 +50,20 @@ public sealed class Kuis
 
     public Kuis(int nomor, IPenyimpanan penyimpanan, IEnumerable<Soal> soal)
     {
-        if (nomor is < 1 or > 3) throw new ArgumentOutOfRangeException(nameof(nomor));
+        if (nomor is < LevelAwal or > LevelAkhir) throw new ArgumentOutOfRangeException(nameof(nomor));
         ArgumentNullException.ThrowIfNull(penyimpanan);
         ArgumentNullException.ThrowIfNull(soal);
         var daftar = soal.ToArray();
-        if (daftar.Length != 10 || daftar.Any(x => x is null) ||
-            daftar.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != 10 ||
-            daftar.Count(x => x.Jenis == JenisSoal.PilihanTunggal) != 5 ||
-            daftar.Count(x => x.Jenis == JenisSoal.SeleksiGambar) != 2 ||
-            daftar.Count(x => x.Jenis == JenisSoal.Menjodohkan) != 3)
+        if (daftar.Length != JumlahSoal || daftar.Any(x => x is null) ||
+            daftar.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != JumlahSoal ||
+            daftar.Count(x => x.Jenis == JenisSoal.PilihanTunggal) != JumlahPG ||
+            daftar.Count(x => x.Jenis == JenisSoal.SeleksiGambar) != JumlahSG ||
+            daftar.Count(x => x.Jenis == JenisSoal.Menjodohkan) != JumlahMJ)
             throw new ArgumentException("Setiap level harus berisi 5 PG, 2 seleksi gambar, dan 3 menjodohkan.", nameof(soal));
         Nomor = nomor;
         _penyimpanan = penyimpanan;
         _daftarSoal = Array.AsReadOnly(daftar);
-        SkorTerbaik = MuatAngka($"skor-kuis-{Nomor}", 0, 0, 100);
+        SkorTerbaik = MuatAngka($"skor-kuis-{Nomor}", 0, 0, SkorMaksimum);
         PernahTuntas = penyimpanan.Muat($"tuntas-kuis-{Nomor}") == "ya";
     }
 
@@ -109,14 +121,14 @@ public sealed class Kuis
             _penyimpanan.Simpan($"skor-kuis-{Nomor}", Skor.ToString());
             SkorTerbaik = Skor;
         }
-        int bintang = SkorTerbaik >= 100 ? 3 : SkorTerbaik >= 80 ? 2 : SkorTerbaik >= 50 ? 1 : 0;
+        int bintang = SkorTerbaik >= SkorMaksimum ? BintangMaksimum : SkorTerbaik >= AmbangDuaBintang ? 2 : SkorTerbaik >= AmbangSatuBintang ? 1 : 0;
         _penyimpanan.Simpan($"bintangLevel{Nomor}",
-            Math.Max(bintang, MuatAngka($"bintangLevel{Nomor}", 0, 0, 3)).ToString());
+            Math.Max(bintang, MuatAngka($"bintangLevel{Nomor}", 0, 0, BintangMaksimum)).ToString());
         if (!Tuntas) return;
 
         _penyimpanan.Simpan($"tuntas-kuis-{Nomor}", "ya");
         PernahTuntas = true;
-        int terbuka = Math.Max(MuatAngka("levelTerbuka", 1, 1, 3), Math.Min(3, Nomor + 1));
+        int terbuka = Math.Max(MuatAngka("levelTerbuka", LevelAwal, LevelAwal, LevelAkhir), Math.Min(LevelAkhir, Nomor + 1));
         _penyimpanan.Simpan("levelTerbuka", terbuka.ToString());
     }
 

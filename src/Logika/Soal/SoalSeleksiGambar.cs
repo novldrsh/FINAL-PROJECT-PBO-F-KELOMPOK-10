@@ -2,6 +2,8 @@ namespace Logika;
 
 public sealed class SoalSeleksiGambar : Soal
 {
+    private const int JumlahGambar = 6;
+
     private readonly HashSet<string> _kunci;
     public IReadOnlyList<ItemGambar> Gambar { get; }
     public override JenisSoal Jenis => JenisSoal.SeleksiGambar;
@@ -12,7 +14,7 @@ public sealed class SoalSeleksiGambar : Soal
         : base(id, pertanyaan, penjelasan, sumber)
     {
         Gambar = Bekukan(gambar, x => x.Id);
-        if (Gambar.Count != 6 || Gambar.Any(x => string.IsNullOrWhiteSpace(x.LokasiAset)))
+        if (Gambar.Count != JumlahGambar || Gambar.Any(x => string.IsNullOrWhiteSpace(x.LokasiAset)))
             throw new ArgumentException("Gambar harus berjumlah enam.", nameof(gambar));
         _kunci = HimpunanJawaban(kunci);
         if (_kunci.Count == 0 || _kunci.Count >= Gambar.Count || !_kunci.IsSubsetOf(Gambar.Select(x => x.Id)))
