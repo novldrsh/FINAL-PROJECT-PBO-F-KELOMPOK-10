@@ -285,6 +285,48 @@ public static class TemaAplikasi
             using var pen = new Pen(warna, 2.0F) { StartCap = LineCap.Round, EndCap = LineCap.Round };
 
             string kunciNama = namaMotif.ToLowerInvariant();
+
+            // Gunakan aset PNG motif jika tersedia.
+            string namaAset = kunciNama.Trim().Replace(' ', '-') + ".png";
+            string jalurAset = Path.Combine(
+                AppContext.BaseDirectory,
+                "Assets", "Susun", namaAset);
+
+            if (File.Exists(jalurAset))
+            {
+                try
+                {
+                    using var gambar = Image.FromFile(jalurAset);
+
+                    float skala = Math.Min(
+                        area.Width / gambar.Width,
+                        area.Height / gambar.Height) * 0.72F;
+
+                    float lebar = gambar.Width * skala;
+                    float tinggi = gambar.Height * skala;
+
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+
+                    g.DrawImage(gambar, new RectangleF(
+                        -lebar / 2F,
+                        -tinggi / 2F,
+                        lebar,
+                        tinggi));
+
+                    // Penanda arah agar rotasi tetap terlihat.
+                    g.FillEllipse(brush, -2.5F, -r * 1.42F, 5F, 5F);
+                    return;
+                }
+                catch (Exception ex) when (
+                    ex is IOException ||
+                    ex is ArgumentException ||
+                    ex is System.Runtime.InteropServices.ExternalException)
+                {
+                    // Gunakan gambar programatik sebagai cadangan.
+                }
+            }
+
+            // Fallback: mekanisme gambar bawaan.
             if (kunciNama.Contains("daun") || kunciNama.Contains("sulur"))
             {
                 // Bentuk daun miring dengan tulang daun
