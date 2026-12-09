@@ -150,7 +150,7 @@ public class LayarMateri : UserControl
             RadiusSudut = 16,
             WarnaIsi = TemaAplikasi.BgSurface,
             WarnaTepi = TemaAplikasi.BorderHairline,
-            Padding = new Padding(20, 18, 20, 18),
+            Padding = new Padding(16, 14, 16, 14),
             Margin = new Padding(0, 0, 10, 0),
         };
 
@@ -179,11 +179,11 @@ public class LayarMateri : UserControl
         for (int i = 0; i < MateriRagamHias.DaftarMotif.Count; i++)
         {
             var item = MateriRagamHias.DaftarMotif[i];
-            var (bg, tepi, aksen) = item.Kode switch
+            var (bg, tepi, aksen, asetMotif) = item.Kode switch
             {
-                "flora" => (TemaAplikasi.MotifFloraBg, TemaAplikasi.MotifFloraBorder, TemaAplikasi.MotifFloraAccent),
-                "fauna" => (TemaAplikasi.MotifFaunaBg, TemaAplikasi.MotifFaunaBorder, TemaAplikasi.MotifFaunaAccent),
-                _ => (TemaAplikasi.MotifGeoBg, TemaAplikasi.MotifGeoBorder, TemaAplikasi.MotifGeoAccent),
+                "flora" => (TemaAplikasi.MotifFloraBg, TemaAplikasi.MotifFloraBorder, TemaAplikasi.MotifFloraAccent, "bunga"),
+                "fauna" => (TemaAplikasi.MotifFaunaBg, TemaAplikasi.MotifFaunaBorder, TemaAplikasi.MotifFaunaAccent, "kupu-kupu"),
+                _ => (TemaAplikasi.MotifGeoBg, TemaAplikasi.MotifGeoBorder, TemaAplikasi.MotifGeoAccent, "belah-ketupat"),
             };
 
             var kartu = new PanelBulat
@@ -192,8 +192,8 @@ public class LayarMateri : UserControl
                 RadiusSudut = 14,
                 WarnaIsi = bg,
                 WarnaTepi = tepi,
-                Padding = new Padding(14, 12, 14, 12),
-                Margin = new Padding(0, 8, 0, 0),
+                Padding = new Padding(12, 8, 12, 8),
+                Margin = new Padding(0, 6, 0, 0),
             };
 
             var grid = new TableLayoutPanel
@@ -203,17 +203,19 @@ public class LayarMateri : UserControl
                 RowCount = 1,
                 BackColor = Color.Transparent,
             };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58F));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62F));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             var ikonWrap = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
             var ikon = new LingkaranIkon
             {
-                Size = new Size(44, 44),
+                Size = new Size(50, 50),
                 KodeMotif = item.Kode,
-                WarnaLatar = aksen,
-                WarnaSimbol = TemaAplikasi.AccentOnPrimary,
+                NamaAsetMotif = asetMotif,
+                WarnaLatar = TemaAplikasi.BgSurface,
+                WarnaTepi = aksen,
+                WarnaSimbol = aksen,
             };
             ikonWrap.Controls.Add(ikon);
             ikonWrap.Resize += (_, _) =>
@@ -229,7 +231,7 @@ public class LayarMateri : UserControl
                 BackColor = Color.Transparent,
             };
             teksBox.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            teksBox.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            teksBox.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
             teksBox.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             teksBox.Controls.Add(new Label
@@ -335,7 +337,7 @@ public class LayarMateri : UserControl
                 BackColor = Color.Transparent,
             };
             teksBox.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            teksBox.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            teksBox.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
             teksBox.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             teksBox.Controls.Add(new Label

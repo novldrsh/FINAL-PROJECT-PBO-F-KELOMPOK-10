@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 
 namespace Aplikasi.Komponen;
 
@@ -66,6 +68,99 @@ public static class TemaAplikasi
     public static readonly Color MotifGeoBg = ColorTranslator.FromHtml("#ECEFF7");
     public static readonly Color MotifGeoBorder = ColorTranslator.FromHtml("#D3DAEC");
     public static readonly Color MotifGeoAccent = ColorTranslator.FromHtml("#3B4B85");
+
+    // Cache gambar PNG motif Susun di memori agar OnPaint tidak membaca disk berulang
+    private static readonly ConcurrentDictionary<string, Bitmap?> CacheGambarMotif = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Memuat dan meng-cache <see cref="Bitmap"/> dari Assets/Susun tanpa mengunci berkas di disk.
+    /// Mengembalikan null bila berkas tidak ditemukan atau gagal dibaca.
+    /// </summary>
+    public static Bitmap? MuatGambarMotif(string namaMotif)
+    {
+        if (string.IsNullOrWhiteSpace(namaMotif))
+            return null;
+
+        string namaBerkas = namaMotif.Trim().ToLowerInvariant().Replace(' ', '-') + ".png";
+        return CacheGambarMotif.GetOrAdd(namaBerkas, static kunci =>
+        {
+            string jalurAset = Path.Combine(AppContext.BaseDirectory, "Assets", "Susun", kunci);
+            if (!File.Exists(jalurAset))
+                return null;
+
+            try
+            {
+                using var fs = File.OpenRead(jalurAset);
+                using var sumber = Image.FromStream(fs);
+                return new Bitmap(sumber);
+            }
+            catch (Exception ex) when (
+                ex is IOException ||
+                ex is UnauthorizedAccessException ||
+                ex is ArgumentException ||
+                ex is System.Runtime.InteropServices.ExternalException)
+            {
+                System.Diagnostics.Debug.WriteLine($"Gagal memuat aset motif '{jalurAset}': {ex.Message}");
+                return null;
+            }
+        });
+    }
+
+    /// <summary>
+    /// Menggambar aset PNG motif dari cache di tengah area yang diberikan.
+    /// Mengembalikan true jika aset berhasil digambar, false jika perlu fallback vektor.
+    /// </summary>
+    public static bool GambarAsetMotif(
+        Graphics g,
+        string namaMotif,
+        RectangleF area,
+        float rasioSkala = 0.74F,
+        bool redup = false)
+    {
+        if (area.Width <= 0F || area.Height <= 0F)
+            return false;
+
+        Bitmap? gambar = MuatGambarMotif(namaMotif);
+        if (gambar == null || gambar.Width <= 0 || gambar.Height <= 0)
+            return false;
+
+        float skala = Math.Min(area.Width / gambar.Width, area.Height / gambar.Height) * rasioSkala;
+        float lebar = gambar.Width * skala;
+        float tinggi = gambar.Height * skala;
+        float x = area.X + (area.Width - lebar) / 2F;
+        float y = area.Y + (area.Height - tinggi) / 2F;
+
+        var modeLama = g.InterpolationMode;
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        try
+        {
+            if (redup)
+            {
+                using var attrs = new ImageAttributes();
+                var matriks = new ColorMatrix(new[]
+                {
+                    new[] { 0.30F, 0.30F, 0.30F, 0F, 0F },
+                    new[] { 0.59F, 0.59F, 0.59F, 0F, 0F },
+                    new[] { 0.11F, 0.11F, 0.11F, 0F, 0F },
+                    new[] { 0F, 0F, 0F, 0.55F, 0F },
+                    new[] { 0F, 0F, 0F, 0F, 1F },
+                });
+                attrs.SetColorMatrix(matriks, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+                var tujuan = Rectangle.Round(new RectangleF(x, y, lebar, tinggi));
+                g.DrawImage(gambar, tujuan, 0, 0, gambar.Width, gambar.Height, GraphicsUnit.Pixel, attrs);
+            }
+            else
+            {
+                g.DrawImage(gambar, new RectangleF(x, y, lebar, tinggi));
+            }
+        }
+        finally
+        {
+            g.InterpolationMode = modeLama;
+        }
+
+        return true;
+    }
 
     /// <summary>
     /// Membuat <see cref="GraphicsPath"/> persegi panjang bersudut membulat.
@@ -286,44 +381,13 @@ public static class TemaAplikasi
 
             string kunciNama = namaMotif.ToLowerInvariant();
 
-            // Gunakan aset PNG motif jika tersedia.
-            string namaAset = kunciNama.Trim().Replace(' ', '-') + ".png";
-            string jalurAset = Path.Combine(
-                AppContext.BaseDirectory,
-                "Assets", "Susun", namaAset);
-
-            if (File.Exists(jalurAset))
+            // Gunakan aset PNG motif dari cache memori jika tersedia.
+            var areaTerpusat = new RectangleF(-area.Width / 2F, -area.Height / 2F, area.Width, area.Height);
+            if (GambarAsetMotif(g, namaMotif, areaTerpusat, rasioSkala: 0.72F))
             {
-                try
-                {
-                    using var gambar = Image.FromFile(jalurAset);
-
-                    float skala = Math.Min(
-                        area.Width / gambar.Width,
-                        area.Height / gambar.Height) * 0.72F;
-
-                    float lebar = gambar.Width * skala;
-                    float tinggi = gambar.Height * skala;
-
-                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-
-                    g.DrawImage(gambar, new RectangleF(
-                        -lebar / 2F,
-                        -tinggi / 2F,
-                        lebar,
-                        tinggi));
-
-                    // Penanda arah agar rotasi tetap terlihat.
-                    g.FillEllipse(brush, -2.5F, -r * 1.42F, 5F, 5F);
-                    return;
-                }
-                catch (Exception ex) when (
-                    ex is IOException ||
-                    ex is ArgumentException ||
-                    ex is System.Runtime.InteropServices.ExternalException)
-                {
-                    // Gunakan gambar programatik sebagai cadangan.
-                }
+                // Penanda arah agar rotasi tetap terlihat.
+                g.FillEllipse(brush, -2.5F, -r * 1.42F, 5F, 5F);
+                return;
             }
 
             // Fallback: mekanisme gambar bawaan.
