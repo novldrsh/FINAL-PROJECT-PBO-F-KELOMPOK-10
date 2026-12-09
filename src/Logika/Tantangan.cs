@@ -6,7 +6,7 @@ public class Tantangan
     private const int KolomBaku = 6;
     private const string AwalanKunci = "catatan-";
 
-    public static readonly IReadOnlyList<string> PilihanJenis = new string[] { "Flora", "Fauna", "Geometris" };
+    public static IReadOnlyList<string> PilihanJenis { get; } = new string[] { "Flora", "Fauna", "Geometris" };
 
     private readonly IKaidah _kaidah;
     private readonly IPenyimpanan _penyimpanan;
