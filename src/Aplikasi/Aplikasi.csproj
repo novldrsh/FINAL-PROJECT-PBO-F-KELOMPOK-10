@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Logika\Logika.csproj" />
     <None Update="Assets\Kuis\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\Susun\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
