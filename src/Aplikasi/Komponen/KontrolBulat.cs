@@ -259,6 +259,7 @@ public class LingkaranIkon : Control
     public Color WarnaTepi { get; set; } = Color.Transparent;
     public Color WarnaSimbol { get; set; } = TemaAplikasi.TextPrimary;
     public string? KodeMotif { get; set; }
+    public string? NamaAsetMotif { get; set; }
     public bool GambarPanahPutar { get; set; }
 
     public LingkaranIkon()
@@ -282,6 +283,12 @@ public class LingkaranIkon : Control
         {
             using var pen = new Pen(WarnaTepi, 1.2F);
             e.Graphics.DrawEllipse(pen, rect);
+        }
+
+        if (!string.IsNullOrEmpty(NamaAsetMotif) &&
+            TemaAplikasi.GambarAsetMotif(e.Graphics, NamaAsetMotif, rect, rasioSkala: 0.70F))
+        {
+            return;
         }
 
         if (!string.IsNullOrEmpty(KodeMotif))
@@ -460,11 +467,22 @@ public class DiagramKaidahMini : Control
 
                 if (!string.IsNullOrEmpty(isi))
                 {
-                    TemaAplikasi.GambarIkonMotif(
-                        e.Graphics,
-                        isi,
-                        sel,
-                        Aktif ? TemaAplikasi.TextPrimary : TemaAplikasi.TextMuted);
+                    string namaAset = isi switch
+                    {
+                        "flora" => "bunga",
+                        "fauna" => "burung",
+                        "geometris" => "belah-ketupat",
+                        _ => isi,
+                    };
+
+                    if (!TemaAplikasi.GambarAsetMotif(e.Graphics, namaAset, sel, rasioSkala: 0.74F, redup: !Aktif))
+                    {
+                        TemaAplikasi.GambarIkonMotif(
+                            e.Graphics,
+                            isi,
+                            sel,
+                            Aktif ? TemaAplikasi.TextPrimary : TemaAplikasi.TextMuted);
+                    }
                 }
             }
         }

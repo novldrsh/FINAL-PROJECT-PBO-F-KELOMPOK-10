@@ -13,6 +13,7 @@ public class LayarKuis : UserControl
     private readonly Action _saatKembaliPilihLevel;
     private readonly Action<Kuis> _saatKuisSelesai;
 
+    private readonly Panel _panelTopBar;
     private readonly Label _labelProgresAtas;
     private readonly TombolPil[] _pilNomor = new TombolPil[10];
     private readonly PanelBulat _kontainerSoal;
@@ -20,6 +21,8 @@ public class LayarKuis : UserControl
     private readonly Label _labelStatusBawah;
     private readonly TombolPil _tombolBerikutnya;
 
+    private readonly Font _fontOpsiReguler = new("Segoe UI", 14F, FontStyle.Regular);
+    private readonly Font _fontOpsiTebal = new("Segoe UI", 14F, FontStyle.Bold);
     private readonly List<Image> _gambarAktif = [];
     private Label? _labelPertanyaanAktif;
     private string? _kiriTerpilih;
@@ -59,8 +62,8 @@ public class LayarKuis : UserControl
         tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
 
         // Baris 0: Top Bar
-        (_labelProgresAtas, var topBar) = BuatTopBar();
-        tata.Controls.Add(topBar, 0, 0);
+        (_labelProgresAtas, _panelTopBar) = BuatTopBar();
+        tata.Controls.Add(_panelTopBar, 0, 0);
 
         // Baris 1: 10 Pil Nomor Soal
         tata.Controls.Add(BuatBarNomor(), 0, 1);
@@ -93,12 +96,17 @@ public class LayarKuis : UserControl
     protected override void Dispose(bool disposing)
     {
         if (disposing)
-        {
             _kuis.LevelSelesai -= SaatKuisSelesai;
-            BersihkanGambarAktif();
-        }
 
+        // Dispose kontrol anak terlebih dahulu sebelum membebaskan Bitmap dan Font bersama
         base.Dispose(disposing);
+
+        if (disposing)
+        {
+            BersihkanGambarAktif();
+            _fontOpsiReguler.Dispose();
+            _fontOpsiTebal.Dispose();
+        }
     }
 
     private (Label, Panel) BuatTopBar()
@@ -182,7 +190,7 @@ public class LayarKuis : UserControl
             };
             pil.Click += (_, _) =>
             {
-                if (_kuis.PindahKe(indeks))
+                if (indeks != _kuis.Indeks && _kuis.PindahKe(indeks))
                 {
                     _kiriTerpilih = null;
                     RenderSoalAktif();
@@ -402,9 +410,6 @@ public class LayarKuis : UserControl
 
     private Control BuatAreaPilihanTunggal(SoalPilihanTunggal soal)
     {
-        var jawaban = _kuis.AmbilJawaban(soal.Id);
-        string? terpilih = jawaban.FirstOrDefault();
-
         var grid = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -417,19 +422,39 @@ public class LayarKuis : UserControl
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
+        var daftarOpsi = new List<(string Id, PanelBulat Kartu, LingkaranIkon Lencana, Label Label)>(soal.Opsi.Count);
+
+        void PerbaruiSorotan()
+        {
+            string? terpilih = _kuis.AmbilJawaban(soal.Id).FirstOrDefault();
+            foreach (var (id, kartu, lencana, label) in daftarOpsi)
+            {
+                bool aktif = string.Equals(terpilih, id, StringComparison.Ordinal);
+                kartu.WarnaIsi = aktif ? TemaAplikasi.TrackBTint : TemaAplikasi.BgCanvas;
+                kartu.WarnaHover = aktif ? TemaAplikasi.TrackBTint : TemaAplikasi.BgSubtle;
+                kartu.WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderHairline;
+                kartu.LebarTepi = aktif ? 2F : 1F;
+
+                lencana.WarnaLatar = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BgSurface;
+                lencana.WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderStrong;
+                lencana.WarnaSimbol = aktif ? TemaAplikasi.AccentOnPrimary : TemaAplikasi.TextPrimary;
+
+                label.Font = aktif ? _fontOpsiTebal : _fontOpsiReguler;
+
+                kartu.Invalidate();
+                lencana.Invalidate();
+            }
+
+            PerbaruiHeaderDanBarNomor();
+        }
+
         for (int i = 0; i < soal.Opsi.Count; i++)
         {
             var opsi = soal.Opsi[i];
-            bool aktif = string.Equals(terpilih, opsi.Id, StringComparison.Ordinal);
-
             var kartu = new PanelBulat
             {
                 Dock = DockStyle.Fill,
                 RadiusSudut = 14,
-                WarnaIsi = aktif ? TemaAplikasi.TrackBTint : TemaAplikasi.BgCanvas,
-                WarnaHover = aktif ? TemaAplikasi.TrackBTint : TemaAplikasi.BgSubtle,
-                WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderHairline,
-                LebarTepi = aktif ? 2F : 1F,
                 Padding = new Padding(16, 12, 16, 12),
                 Margin = new Padding(i % 2 == 0 ? 0 : 8, i < 2 ? 0 : 8, i % 2 == 0 ? 8 : 0, i < 2 ? 8 : 0),
                 Cursor = Cursors.Hand,
@@ -451,9 +476,6 @@ public class LayarKuis : UserControl
             {
                 Text = opsi.Id,
                 Size = new Size(36, 36),
-                WarnaLatar = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BgSurface,
-                WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderStrong,
-                WarnaSimbol = aktif ? TemaAplikasi.AccentOnPrimary : TemaAplikasi.TextPrimary,
                 Cursor = Cursors.Hand,
             };
             kodeWrap.Controls.Add(lencana);
@@ -462,7 +484,7 @@ public class LayarKuis : UserControl
             var labelTeks = new Label
             {
                 Text = opsi.Teks,
-                Font = new Font("Segoe UI", 14F, aktif ? FontStyle.Bold : FontStyle.Regular),
+                Font = _fontOpsiReguler,
                 ForeColor = TemaAplikasi.TextPrimary,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft,
@@ -474,7 +496,7 @@ public class LayarKuis : UserControl
             EventHandler klik = (_, _) =>
             {
                 _kuis.SimpanJawaban(new[] { opsiId });
-                RenderSoalAktif();
+                PerbaruiSorotan();
             };
             kartu.Click += klik;
             baris.Click += klik;
@@ -486,15 +508,16 @@ public class LayarKuis : UserControl
             baris.Controls.Add(labelTeks, 1, 0);
             kartu.Controls.Add(baris);
             grid.Controls.Add(kartu, i % 2, i / 2);
+
+            daftarOpsi.Add((opsi.Id, kartu, lencana, labelTeks));
         }
 
+        PerbaruiSorotan();
         return grid;
     }
 
     private Control BuatAreaSeleksiGambar(SoalSeleksiGambar soal)
     {
-        var dipilih = new HashSet<string>(_kuis.AmbilJawaban(soal.Id), StringComparer.Ordinal);
-
         var grid = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -505,18 +528,39 @@ public class LayarKuis : UserControl
         for (int c = 0; c < 3; c++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
         for (int r = 0; r < 2; r++) grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
+        var daftarKartu = new List<(string Id, PanelBulat Kartu, Label Label, LingkaranIkon Centang)>(soal.Gambar.Count);
+
+        void PerbaruiSorotan()
+        {
+            var dipilih = new HashSet<string>(_kuis.AmbilJawaban(soal.Id), StringComparer.Ordinal);
+            foreach (var (id, kartu, label, centang) in daftarKartu)
+            {
+                bool aktif = dipilih.Contains(id);
+                kartu.WarnaIsi = aktif ? TemaAplikasi.TrackBTint : TemaAplikasi.BgCanvas;
+                kartu.WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderHairline;
+                kartu.LebarTepi = aktif ? 2F : 1F;
+
+                label.Font = aktif ? _fontOpsiTebal : _fontOpsiReguler;
+
+                centang.Text = aktif ? "\u2713" : string.Empty;
+                centang.WarnaLatar = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BgSurface;
+                centang.WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderStrong;
+
+                kartu.Invalidate();
+                centang.Invalidate();
+            }
+
+            PerbaruiHeaderDanBarNomor();
+        }
+
         for (int i = 0; i < soal.Gambar.Count; i++)
         {
             var item = soal.Gambar[i];
-            bool aktif = dipilih.Contains(item.Id);
 
             var kartu = new PanelBulat
             {
                 Dock = DockStyle.Fill,
                 RadiusSudut = 14,
-                WarnaIsi = aktif ? TemaAplikasi.TrackBTint : TemaAplikasi.BgCanvas,
-                WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderHairline,
-                LebarTepi = aktif ? 2F : 1F,
                 Padding = new Padding(10, 8, 10, 8),
                 Margin = new Padding(i % 3 == 0 ? 0 : 6, i < 3 ? 0 : 6, i % 3 == 2 ? 0 : 6, i < 3 ? 6 : 0),
                 Cursor = Cursors.Hand,
@@ -537,7 +581,7 @@ public class LayarKuis : UserControl
             var lbl = new Label
             {
                 Text = $"{item.Id}. {item.Deskripsi}",
-                Font = new Font("Segoe UI", 14F, aktif ? FontStyle.Bold : FontStyle.Regular),
+                Font = _fontOpsiReguler,
                 ForeColor = TemaAplikasi.TextPrimary,
                 AutoSize = true,
                 Location = new Point(2, 2),
@@ -546,10 +590,7 @@ public class LayarKuis : UserControl
             };
             var centang = new LingkaranIkon
             {
-                Text = aktif ? "\u2713" : string.Empty,
                 Size = new Size(28, 28),
-                WarnaLatar = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BgSurface,
-                WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : TemaAplikasi.BorderStrong,
                 WarnaSimbol = TemaAplikasi.AccentOnPrimary,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Cursor = Cursors.Hand,
@@ -569,7 +610,7 @@ public class LayarKuis : UserControl
                     baru.Remove(itemId);
 
                 _kuis.SimpanJawaban(baru);
-                RenderSoalAktif();
+                PerbaruiSorotan();
             };
 
             kartu.Click += toggle;
@@ -583,8 +624,11 @@ public class LayarKuis : UserControl
             tata.Controls.Add(kotakGambar, 0, 1);
             kartu.Controls.Add(tata);
             grid.Controls.Add(kartu, i % 3, i / 3);
+
+            daftarKartu.Add((item.Id, kartu, lbl, centang));
         }
 
+        PerbaruiSorotan();
         return grid;
     }
 
@@ -628,12 +672,6 @@ public class LayarKuis : UserControl
 
     private Control BuatAreaMenjodohkan(SoalMenjodohkan soal)
     {
-        var pasanganAktif = _kuis.AmbilJawaban(soal.Id)
-            .Select(k => k.Split(':'))
-            .Where(p => p.Length == 2)
-            .Select(p => (Kiri: p[0], Kanan: p[1]))
-            .ToList();
-
         if (_kiriTerpilih == null || !soal.Kiri.Any(k => k.Id == _kiriTerpilih))
             _kiriTerpilih = soal.Kiri[0].Id;
 
@@ -662,45 +700,6 @@ public class LayarKuis : UserControl
         var panelKiri = BuatKolomGulir("Daftar Kiri (klik untuk memilih)");
         var panelKanan = BuatKolomGulir("Pilihan Kanan (klik untuk memasangkan)");
 
-        foreach (var kiri in soal.Kiri)
-        {
-            bool aktif = string.Equals(kiri.Id, _kiriTerpilih, StringComparison.Ordinal);
-            var pasanganItem = pasanganAktif.Where(p => p.Kiri == kiri.Id).Select(p => p.Kanan).ToList();
-            string tagPasangan = pasanganItem.Count > 0 ? $" \u2194 {string.Join(", ", pasanganItem)}" : string.Empty;
-
-            var kartu = BuatKartuItemJodoh(
-                teks: $"{kiri.Id}. {kiri.Teks}",
-                badge: tagPasangan,
-                aktif: aktif,
-                sudahTerpasang: pasanganItem.Count > 0,
-                aksi: () =>
-                {
-                    _kiriTerpilih = kiri.Id;
-                    RenderSoalAktif();
-                });
-            panelKiri.Controls.Add(kartu);
-        }
-
-        foreach (var kanan in soal.Kanan)
-        {
-            var pasanganKeKanan = pasanganAktif.Where(p => p.Kanan == kanan.Id).Select(p => p.Kiri).ToList();
-            bool terhubungDenganAktif = pasanganAktif.Any(p => p.Kiri == _kiriTerpilih && p.Kanan == kanan.Id);
-            string badge = pasanganKeKanan.Count > 0 ? string.Join(", ", pasanganKeKanan) : string.Empty;
-
-            var kartu = BuatKartuItemJodoh(
-                teks: $"{kanan.Id}. {kanan.Teks}",
-                badge: badge,
-                aktif: terhubungDenganAktif,
-                sudahTerpasang: pasanganKeKanan.Count > 0,
-                aksi: () => SaatPasangkan(soal, _kiriTerpilih!, kanan.Id));
-            panelKanan.Controls.Add(kartu);
-        }
-
-        duaKolom.Controls.Add(panelKiri, 0, 0);
-        duaKolom.Controls.Add(panelKanan, 1, 0);
-        tata.Controls.Add(duaKolom, 0, 0);
-
-        // Bar pasangan aktif (klik chip untuk menghapus)
         var barChip = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -711,53 +710,135 @@ public class LayarKuis : UserControl
             Padding = new Padding(10, 6, 10, 6),
             Margin = new Padding(0, 8, 0, 0),
         };
-        barChip.Controls.Add(new Label
-        {
-            Text = pasanganAktif.Count == 0
-                ? "Klik item kiri lalu klik pasangannya di kanan."
-                : "Pasangan aktif (klik untuk lepas):",
-            Font = new Font("Segoe UI", 14F),
-            ForeColor = TemaAplikasi.TextSecondary,
-            AutoSize = true,
-            Margin = new Padding(0, 4, 10, 0),
-            BackColor = Color.Transparent,
-        });
 
-        foreach (var p in pasanganAktif)
+        var daftarKiri = new List<(string Id, string TeksDasar, PanelBulat Kartu, Label Label)>(soal.Kiri.Count);
+        var daftarKanan = new List<(string Id, string TeksDasar, PanelBulat Kartu, Label Label)>(soal.Kanan.Count);
+        string? jejakChipTerakhir = null;
+
+        void PerbaruiTampilanMenjodohkan()
         {
-            string kode = $"{p.Kiri}:{p.Kanan}";
-            var chip = new TombolPil
+            var pasanganAktif = AmbilDaftarPasangan(soal.Id);
+
+            foreach (var (id, teksDasar, kartu, lbl) in daftarKiri)
             {
-                Text = $"{p.Kiri} \u2194 {p.Kanan} \u00D7",
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                Size = new Size(106, 32),
-                Margin = new Padding(0, 2, 8, 0),
-                WarnaLatar = TemaAplikasi.TrackBTint,
-                WarnaHover = TemaAplikasi.StatusErrorBg,
-                WarnaTeks = TemaAplikasi.TrackBPrimary,
-                WarnaTepi = TemaAplikasi.TrackBBorder,
-                LebarTepi = 1F,
-            };
-            chip.Click += (_, _) =>
+                bool aktif = string.Equals(id, _kiriTerpilih, StringComparison.Ordinal);
+                var pasanganItem = pasanganAktif.Where(p => p.Kiri == id).Select(p => p.Kanan).ToList();
+                string badge = pasanganItem.Count > 0 ? $"\u2194 {string.Join(", ", pasanganItem)}" : string.Empty;
+                TerapkanStatusKartuJodoh(kartu, lbl, teksDasar, badge, aktif, pasanganItem.Count > 0);
+            }
+
+            foreach (var (id, teksDasar, kartu, lbl) in daftarKanan)
             {
-                var sisa = _kuis.AmbilJawaban(soal.Id).Where(x => x != kode).ToArray();
-                _kuis.SimpanJawaban(sisa);
-                RenderSoalAktif();
-            };
-            barChip.Controls.Add(chip);
+                var pasanganKeKanan = pasanganAktif.Where(p => p.Kanan == id).Select(p => p.Kiri).ToList();
+                bool terhubungDenganAktif = pasanganAktif.Any(p => p.Kiri == _kiriTerpilih && p.Kanan == id);
+                string badge = pasanganKeKanan.Count > 0 ? string.Join(", ", pasanganKeKanan) : string.Empty;
+                TerapkanStatusKartuJodoh(kartu, lbl, teksDasar, badge, terhubungDenganAktif, pasanganKeKanan.Count > 0);
+            }
+
+            string jejakBaru = string.Join("|", pasanganAktif.Select(p => $"{p.Kiri}:{p.Kanan}"));
+            if (!string.Equals(jejakChipTerakhir, jejakBaru, StringComparison.Ordinal))
+            {
+                jejakChipTerakhir = jejakBaru;
+                barChip.SuspendLayout();
+                try
+                {
+                    while (barChip.Controls.Count > 0)
+                    {
+                        var lama = barChip.Controls[0];
+                        barChip.Controls.RemoveAt(0);
+                        lama.Dispose();
+                    }
+
+                    barChip.Controls.Add(new Label
+                    {
+                        Text = pasanganAktif.Count == 0
+                            ? "Klik item kiri lalu klik pasangannya di kanan."
+                            : "Pasangan aktif (klik untuk lepas):",
+                        Font = _fontOpsiReguler,
+                        ForeColor = TemaAplikasi.TextSecondary,
+                        AutoSize = true,
+                        Margin = new Padding(0, 4, 10, 0),
+                        BackColor = Color.Transparent,
+                    });
+
+                    foreach (var p in pasanganAktif)
+                    {
+                        string kode = $"{p.Kiri}:{p.Kanan}";
+                        var chip = new TombolPil
+                        {
+                            Text = $"{p.Kiri} \u2194 {p.Kanan} \u00D7",
+                            Font = _fontOpsiTebal,
+                            Size = new Size(106, 32),
+                            Margin = new Padding(0, 2, 8, 0),
+                            WarnaLatar = TemaAplikasi.TrackBTint,
+                            WarnaHover = TemaAplikasi.StatusErrorBg,
+                            WarnaTeks = TemaAplikasi.TrackBPrimary,
+                            WarnaTepi = TemaAplikasi.TrackBBorder,
+                            LebarTepi = 1F,
+                        };
+                        chip.Click += (_, _) =>
+                        {
+                            var sisa = _kuis.AmbilJawaban(soal.Id).Where(x => x != kode).ToArray();
+                            _kuis.SimpanJawaban(sisa);
+                            PerbaruiTampilanMenjodohkan();
+                        };
+                        barChip.Controls.Add(chip);
+                    }
+                }
+                finally
+                {
+                    barChip.ResumeLayout(true);
+                }
+            }
+
+            PerbaruiHeaderDanBarNomor();
         }
 
+        foreach (var kiri in soal.Kiri)
+        {
+            string kiriId = kiri.Id;
+            string teksDasar = $"{kiri.Id}. {kiri.Teks}";
+            var (kartu, lbl) = BuatKartuItemJodoh(teksDasar, () =>
+            {
+                _kiriTerpilih = kiriId;
+                PerbaruiTampilanMenjodohkan();
+            });
+            daftarKiri.Add((kiriId, teksDasar, kartu, lbl));
+            panelKiri.Controls.Add(kartu);
+        }
+
+        foreach (var kanan in soal.Kanan)
+        {
+            string kananId = kanan.Id;
+            string teksDasar = $"{kanan.Id}. {kanan.Teks}";
+            var (kartu, lbl) = BuatKartuItemJodoh(teksDasar, () =>
+            {
+                SaatPasangkan(soal, _kiriTerpilih!, kananId);
+                PerbaruiTampilanMenjodohkan();
+            });
+            daftarKanan.Add((kananId, teksDasar, kartu, lbl));
+            panelKanan.Controls.Add(kartu);
+        }
+
+        duaKolom.Controls.Add(panelKiri, 0, 0);
+        duaKolom.Controls.Add(panelKanan, 1, 0);
+        tata.Controls.Add(duaKolom, 0, 0);
         tata.Controls.Add(barChip, 0, 1);
+
+        PerbaruiTampilanMenjodohkan();
         return tata;
     }
 
-    private void SaatPasangkan(SoalMenjodohkan soal, string kiriId, string kananId)
-    {
-        var daftar = _kuis.AmbilJawaban(soal.Id)
+    private List<(string Kiri, string Kanan)> AmbilDaftarPasangan(string soalId) =>
+        _kuis.AmbilJawaban(soalId)
             .Select(k => k.Split(':'))
             .Where(p => p.Length == 2)
             .Select(p => (Kiri: p[0], Kanan: p[1]))
             .ToList();
+
+    private void SaatPasangkan(SoalMenjodohkan soal, string kiriId, string kananId)
+    {
+        var daftar = AmbilDaftarPasangan(soal.Id);
 
         bool sudahAda = daftar.Any(p => p.Kiri == kiriId && p.Kanan == kananId);
         if (sudahAda)
@@ -785,7 +866,25 @@ public class LayarKuis : UserControl
         }
 
         _kuis.SimpanJawaban(daftar.Select(p => $"{p.Kiri}:{p.Kanan}"));
-        RenderSoalAktif();
+    }
+
+    private void TerapkanStatusKartuJodoh(
+        PanelBulat kartu,
+        Label lbl,
+        string teksDasar,
+        string badge,
+        bool aktif,
+        bool sudahTerpasang)
+    {
+        string tampilan = string.IsNullOrEmpty(badge) ? teksDasar : $"{teksDasar}   [{badge.Trim()}]";
+        if (!string.Equals(lbl.Text, tampilan, StringComparison.Ordinal))
+            lbl.Text = tampilan;
+
+        lbl.Font = aktif ? _fontOpsiTebal : _fontOpsiReguler;
+        kartu.WarnaIsi = aktif ? TemaAplikasi.TrackBTint : (sudahTerpasang ? TemaAplikasi.BgSurface : TemaAplikasi.BgCanvas);
+        kartu.WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : (sudahTerpasang ? TemaAplikasi.TrackBBorder : TemaAplikasi.BorderHairline);
+        kartu.LebarTepi = aktif ? 2F : 1F;
+        kartu.Invalidate();
     }
 
     private static FlowLayoutPanel BuatKolomGulir(string judul)
@@ -828,7 +927,7 @@ public class LayarKuis : UserControl
         return panel;
     }
 
-    private static PanelBulat BuatKartuItemJodoh(string teks, string badge, bool aktif, bool sudahTerpasang, Action aksi)
+    private (PanelBulat, Label) BuatKartuItemJodoh(string teksDasar, Action aksi)
     {
         const int lebarAwal = 460;
         var kartu = new PanelBulat
@@ -840,17 +939,13 @@ public class LayarKuis : UserControl
             MaximumSize = new Size(lebarAwal, 0),
             Padding = new Padding(14, 10, 14, 10),
             Margin = new Padding(0, 0, 0, 8),
-            WarnaIsi = aktif ? TemaAplikasi.TrackBTint : (sudahTerpasang ? TemaAplikasi.BgSurface : TemaAplikasi.BgCanvas),
-            WarnaTepi = aktif ? TemaAplikasi.TrackBPrimary : (sudahTerpasang ? TemaAplikasi.TrackBBorder : TemaAplikasi.BorderHairline),
-            LebarTepi = aktif ? 2F : 1F,
             Cursor = Cursors.Hand,
         };
 
-        string tampilan = string.IsNullOrEmpty(badge) ? teks : $"{teks}   [{badge.Trim()}]";
         var lbl = new Label
         {
-            Text = tampilan,
-            Font = new Font("Segoe UI", 14F, aktif ? FontStyle.Bold : FontStyle.Regular),
+            Text = teksDasar,
+            Font = _fontOpsiReguler,
             ForeColor = TemaAplikasi.TextPrimary,
             AutoSize = true,
             MaximumSize = new Size(lebarAwal - 28, 0),
@@ -864,12 +959,13 @@ public class LayarKuis : UserControl
         lbl.Click += klik;
 
         kartu.Controls.Add(lbl);
-        return kartu;
+        return (kartu, lbl);
     }
 
     private void PerbaruiHeaderDanBarNomor()
     {
         _labelProgresAtas.Text = $"Soal {_kuis.Indeks + 1} dari {_kuis.DaftarSoal.Count} \u00B7 Terjawab {_kuis.JumlahDijawab}/{_kuis.DaftarSoal.Count}";
+        _labelProgresAtas.Location = new Point(Math.Max(360, _panelTopBar.ClientSize.Width - _labelProgresAtas.Width), 10);
 
         for (int i = 0; i < _pilNomor.Length; i++)
         {

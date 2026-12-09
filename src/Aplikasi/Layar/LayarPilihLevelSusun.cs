@@ -165,9 +165,9 @@ public class LayarPilihLevelSusun : UserControl
         tata.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
         tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-        tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
+        tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
         tata.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+        tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         tata.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
 
         tata.Controls.Add(new Label
