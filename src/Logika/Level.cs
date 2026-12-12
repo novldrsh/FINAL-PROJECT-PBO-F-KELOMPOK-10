@@ -1,5 +1,6 @@
 namespace Logika;
 
+// kumpulan tantangan dalam satu level, menghitung dan menyimpan skor
 public class Level
 {
     private const string AwalanSkor = "skor-";
@@ -68,10 +69,12 @@ public class Level
         if (tantangan == null)
             throw new ArgumentNullException(nameof(tantangan));
 
+        // setiap jawaban yang diperiksa di tantangan ini akan masuk ke CatatHasil
         tantangan.JawabanDiperiksa += CatatHasil;
         _daftarTantangan.Add(tantangan);
     }
 
+    // dijalankan setiap kali Tantangan memicu JawabanDiperiksa
     private void CatatHasil(object? pengirim, HasilPeriksa hasil)
     {
         if (!hasil.Berhasil)
@@ -83,12 +86,14 @@ public class Level
 
         int skorSebelum = Skor;
 
+        // poin susunan hanya dihitung sekali per tantangan
         if (tantangan.SusunanBenar && !_susunanDihitung.Contains(tantangan))
         {
             _susunanDihitung.Add(tantangan);
             Skor += PoinSusunan;
         }
 
+        // poin tebakan juga hanya dihitung sekali per tantangan
         if (tantangan.TebakanBenar && !_tebakanDihitung.Contains(tantangan))
         {
             _tebakanDihitung.Add(tantangan);
@@ -104,6 +109,7 @@ public class Level
 
     private void SimpanSkor()
     {
+        // skor hanya disimpan kalau lebih tinggi dari skor terbaik
         if (Skor <= SkorTerbaik)
             return;
 

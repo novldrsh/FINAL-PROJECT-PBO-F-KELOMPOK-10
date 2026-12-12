@@ -1,5 +1,6 @@
 namespace Logika;
 
+// sisi kiri dan kanan papan harus seperti bayangan cermin
 public class KaidahSimetri : IKaidah
 {
     public string Nama
@@ -9,6 +10,7 @@ public class KaidahSimetri : IKaidah
 
     public HasilPeriksa Periksa(Susunan susunan)
     {
+        // papan yang hampir kosong tidak dianggap simetris
         if (!AdaCukupMotif(susunan))
             return new HasilPeriksa(false, "Motifnya masih sedikit. Taruh dulu minimal dua motif.");
 
@@ -16,6 +18,7 @@ public class KaidahSimetri : IKaidah
         {
             for (int kolom = 0; kolom < susunan.JumlahKolom / 2; kolom++)
             {
+                // kolom pasangannya di sisi kanan, misalnya kolom pertama dengan kolom terakhir
                 int kolomPasangan = susunan.JumlahKolom - 1 - kolom;
 
                 if (!PasanganSama(susunan, baris, kolom, kolomPasangan))

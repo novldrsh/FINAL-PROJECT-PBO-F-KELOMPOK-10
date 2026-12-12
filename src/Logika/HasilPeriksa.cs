@@ -1,5 +1,6 @@
 namespace Logika;
 
+// hasil pemeriksaan, berisi benar atau salah dan pesan untuk siswa
 public class HasilPeriksa
 {
     public bool Berhasil { get; private set; }
