@@ -1,10 +1,12 @@
 namespace Logika;
 
+// Data satu soal susun motif beserta instruksi dan daftar pilihan di palet.
 public sealed record PaketTantangan(
     Tantangan Tantangan,
     string Instruksi,
     IReadOnlyList<Motif> PilihanMotif);
 
+// Metadata satu level susun motif beserta daftar paket soalnya.
 public sealed record InfoLevelSusun(
     int Nomor,
     string KunciLevel,
@@ -13,6 +15,7 @@ public sealed record InfoLevelSusun(
     IKaidah Kaidah,
     IReadOnlyList<PaketTantangan> Paket);
 
+// Katalog statis 3 level permainan Susun Ragam Hias dan pengatur status terbukanya level.
 public static class BankTantangan
 {
     public const int JumlahLevel = 3;
@@ -25,6 +28,7 @@ public static class BankTantangan
         return $"Susun-{nomor}";
     }
 
+    // Level 1 selalu terbuka. Level berikutnya terbuka setelah level sebelumnya tuntas.
     public static bool Terbuka(int nomor, IPenyimpanan penyimpanan)
     {
         ArgumentNullException.ThrowIfNull(penyimpanan);
@@ -60,6 +64,7 @@ public static class BankTantangan
         };
     }
 
+    // Merakit objek Level dan mendaftarkan semua Tantangan agar event skor aktif.
     public static (Level Level, InfoLevelSusun Info) BuatSesi(int nomor, IPenyimpanan penyimpanan)
     {
         var info = BuatInfo(nomor, penyimpanan);
@@ -156,6 +161,7 @@ public static class BankTantangan
             Array.AsReadOnly(new[] { p1, p2, p3 }));
     }
 
+    // Menyuntikkan implementasi IKaidah dan IPenyimpanan ke objek Tantangan baru.
     private static PaketTantangan BuatPaket(
         IKaidah kaidah,
         IPenyimpanan penyimpanan,

@@ -40,6 +40,7 @@ public class LayarAwal : UserControl
         Font = new Font("Segoe UI", 14F);
         Padding = new Padding(28, 20, 28, 20);
 
+        // Muat ringkasan progres dari IPenyimpanan untuk ditampilkan di tiap kartu beranda.
         bool materiSelesai = MateriRagamHias.SudahDibaca(_penyimpanan);
         int levelSusunTerbuka = BankTantangan.HitungLevelTerbuka(_penyimpanan);
         int totalBintang = HitungTotalBintangKuis();
@@ -143,6 +144,7 @@ public class LayarAwal : UserControl
         Controls.Add(tata);
     }
 
+    // Bebaskan ToolTip milik layar ini saat FormUtama membuang LayarAwal.
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -214,6 +216,7 @@ public class LayarAwal : UserControl
             _penyimpanan,
             (namaBaru, avatarBaru) =>
             {
+                // Perbarui label sapaan dan ikon avatar langsung tanpa memuat ulang beranda.
                 _labelSapaan.Text = DialogAplikasi.FormatSapaan(namaBaru);
                 _tombolAvatar.KodeAvatar = avatarBaru;
             });
@@ -334,6 +337,7 @@ public class LayarAwal : UserControl
         return kartu;
     }
 
+    // Membaca perolehan bintang dari level 1 sampai 3 untuk ringkasan kartu Latihan Soal.
     private int HitungTotalBintangKuis()
     {
         int total = 0;

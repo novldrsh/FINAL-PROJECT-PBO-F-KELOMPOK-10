@@ -11,6 +11,7 @@ public sealed record ItemMateriKaidah(
     string Nama,
     string Penjelasan);
 
+// Katalog isi materi dasar ragam hias beserta status bacanya di penyimpanan.
 public static class MateriRagamHias
 {
     public const string KunciMateriSelesai = "materiSelesai";
@@ -32,6 +33,7 @@ public static class MateriRagamHias
         penyimpanan.Simpan(KunciMateriSelesai, NilaiSelesai);
     }
 
+    // Mengambil jenis dan keterangan dari turunan Motif agar teks materi mengikuti Logika.
     private static IReadOnlyList<ItemMateriMotif> BuatDaftarMotif()
     {
         (string Kode, Motif ContohMotif, string Contoh)[] daftar =
@@ -50,6 +52,7 @@ public static class MateriRagamHias
         return Array.AsReadOnly(hasil.ToArray());
     }
 
+    // Mengambil nama kaidah dari implementasi IKaidah agar konsisten dengan mesin pemeriksa.
     private static IReadOnlyList<ItemMateriKaidah> BuatDaftarKaidah()
     {
         (string Kode, IKaidah Kaidah, string Penjelasan)[] daftar =

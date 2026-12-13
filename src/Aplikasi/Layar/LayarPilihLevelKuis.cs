@@ -70,6 +70,7 @@ public class LayarPilihLevelKuis : UserControl
 
         for (int n = 1; n <= 3; n++)
         {
+            // Ambil status buka, skor terbaik, dan jumlah bintang dari penyimpanan lokal.
             bool terbuka = BankSoal.Terbuka(n, _penyimpanan);
             var kuis = BankSoal.BuatLevel(n, _penyimpanan);
             int bintang = int.TryParse(_penyimpanan.Muat($"bintangLevel{n}"), out int b) ? Math.Clamp(b, 0, 3) : 0;

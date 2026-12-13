@@ -71,6 +71,7 @@ public class LayarPilihLevelSusun : UserControl
         string[] kodeDiagram = ["pengulangan", "simetri", "keseimbangan"];
         for (int n = 1; n <= BankTantangan.JumlahLevel; n++)
         {
+            // Muat info soal, skor tersimpan, dan status buka untuk setiap kartu level.
             var info = BankTantangan.BuatInfo(n, _penyimpanan);
             var level = new Level(info.KunciLevel, _penyimpanan);
             bool terbuka = BankTantangan.Terbuka(n, _penyimpanan);
@@ -221,6 +222,7 @@ public class LayarPilihLevelSusun : UserControl
             Padding = new Padding(0, 0, 0, 6),
         }, 0, 4);
 
+        // Nonaktifkan tombol Mulai saat level sebelumnya belum dituntaskan.
         int nomorDipilih = info.Nomor;
         var tombol = new TombolPil
         {

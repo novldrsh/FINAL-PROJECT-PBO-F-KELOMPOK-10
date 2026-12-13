@@ -50,6 +50,7 @@ public class LayarSusun : UserControl
         _saatKembaliPilihLevel = saatKembaliPilihLevel;
         _saatLevelSelesai = saatLevelSelesai;
 
+        // Buat sesi level dari BankTantangan lalu langganan event skor dan selesai (pola Observer).
         (_level, _info) = BankTantangan.BuatSesi(nomorLevel, _penyimpanan);
         _level.SkorBerubah += SaatSkorBerubah;
         _level.LevelSelesai += SaatLevelSelesai;
@@ -111,6 +112,7 @@ public class LayarSusun : UserControl
 
     protected override void Dispose(bool disposing)
     {
+        // Lepas langganan event dari Level agar layar yang sudah ditutup tidak dipanggil lagi.
         if (disposing)
         {
             _level.SkorBerubah -= SaatSkorBerubah;
@@ -352,6 +354,7 @@ public class LayarSusun : UserControl
         };
         tombolCek.Click += (_, _) =>
         {
+            // Minta Tantangan memeriksa susunan lewat IKaidah lalu tampilkan pesan hasilnya.
             var hasil = TantanganAktif.Periksa();
             TampilkanUmpanBalik(hasil.Berhasil, hasil.Pesan);
             PerbaruiStatusTebakan();
@@ -471,6 +474,7 @@ public class LayarSusun : UserControl
 
     private void MuatSoalAktif()
     {
+        // Reset pilihan motif aktif dan sambungkan papan ke Susunan milik soal yang sedang dibuka.
         _tebakanDipilih = null;
         _potonganAktif = new Potongan(PaketAktif.PilihanMotif[0], 0);
 
@@ -560,6 +564,7 @@ public class LayarSusun : UserControl
 
     private void SaatPetakDiklik(int baris, int kolom)
     {
+        // Jika petak sudah terisi, angkat motif lama. Jika kosong, taruh salinan potongan aktif.
         var isiLama = TantanganAktif.BidangSusunan.AmbilPetak(baris, kolom);
         if (isiLama != null)
         {
@@ -569,6 +574,7 @@ public class LayarSusun : UserControl
             return;
         }
 
+        // Buat instance Potongan baru agar putaran di palet tidak mengubah potongan yang sudah ditaruh.
         var potonganBaru = new Potongan(_potonganAktif.MotifDipakai, _potonganAktif.Rotasi);
         var hasil = TantanganAktif.Taruh(potonganBaru, baris, kolom);
         _labelLangkah.Text = $"Langkah: {TantanganAktif.JumlahLangkah}";
@@ -618,6 +624,7 @@ public class LayarSusun : UserControl
 
     private void PerbaruiStatusTebakan()
     {
+        // Tahap tebak jenis motif baru dibuka setelah susunan papan dinyatakan benar.
         bool bisaTebak = TantanganAktif.SusunanBenar;
         foreach (var (jenis, tombol) in _tombolTebak)
         {
@@ -697,6 +704,7 @@ public class LayarSusun : UserControl
         }
     }
 
+    // Kontrol papan gambar kustom yang menggambar grid 4x6 dan memetakan klik ke baris dan kolom.
     private sealed class PapanSusunKontrol : Control
     {
         public Susunan? SusunanAktif { get; set; }
@@ -713,6 +721,7 @@ public class LayarSusun : UserControl
             Cursor = Cursors.Hand;
         }
 
+        // Menghitung ukuran sel dan posisi awal agar papan tetap terpusat saat ukuran jendela berubah.
         private (float StartX, float StartY, float LebarSel, float TinggiSel, float Celah) HitungGeometri()
         {
             int baris = SusunanAktif?.JumlahBaris ?? 4;
@@ -730,6 +739,7 @@ public class LayarSusun : UserControl
             return ((Width - totalW) / 2F, (Height - totalH) / 2F, lebarSel, tinggiSel, celah);
         }
 
+        // Mengubah koordinat piksel klik mouse menjadi indeks baris dan kolom petak papan.
         private (int Baris, int Kolom)? HitTest(Point pt)
         {
             if (SusunanAktif == null) return null;

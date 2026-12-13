@@ -73,6 +73,7 @@ public class LayarMateri : UserControl
         };
         tombolSelesai.Click += (_, _) =>
         {
+            // Simpan tanda materi sudah dibaca ke IPenyimpanan sebelum kembali ke beranda.
             MateriRagamHias.TandaiSelesai(_penyimpanan);
             _saatKembali();
         };
@@ -176,6 +177,7 @@ public class LayarMateri : UserControl
             TextAlign = ContentAlignment.MiddleLeft,
         }, 0, 0);
 
+        // Ambil daftar jenis motif dari MateriRagamHias agar teks selaras dengan proyek Logika.
         for (int i = 0; i < MateriRagamHias.DaftarMotif.Count; i++)
         {
             var item = MateriRagamHias.DaftarMotif[i];
@@ -296,6 +298,7 @@ public class LayarMateri : UserControl
             TextAlign = ContentAlignment.MiddleLeft,
         }, 0, 0);
 
+        // Ambil daftar kaidah dari MateriRagamHias lalu pasangkan dengan diagram petak mini.
         for (int i = 0; i < MateriRagamHias.DaftarKaidah.Count; i++)
         {
             var item = MateriRagamHias.DaftarKaidah[i];
