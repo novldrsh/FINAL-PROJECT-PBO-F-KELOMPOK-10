@@ -19,7 +19,18 @@ AI dipakai sebagai asisten, untuk bertanya materi dan meminta saran rancangan ma
 | 9 Des | Menyusun lembar uji coba pengguna | Daftar tugas dan pertanyaan penguji | Disesuaikan dengan rencana uji coba kelompok |
 | 13 Des | Meminta saran komentar singkat di bagian penting berkas Logika | Teks komentar | Dipilih dan disesuaikan sendiri, kode tidak berubah, lalu di-build |
 
-## Anggota 2
+## Anggota 2 (akun GitHub: Linney1)
+
+AI dipakai untuk meminta saran arsitektur tampilan WinForms, draf kode layar dan komponen UI, penyusunan konten awal, serta pelacakan bug tampilan di Windows. Struktur navigasi, tata letak tiap layar, penghubungan ke proyek `Logika`, pengujian di Windows, dan commit dikerjakan sendiri.
+
+| Tanggal | Keperluan (prompt ringkas) | Bagian yang dipakai | Yang diputuskan atau diubah |
+|---|---|---|---|
+| 1 Des | Meminta saran pola navigasi antarlayar `UserControl` di WinForms | Struktur pergantian layar di `FormUtama.cs` | Alur navigasi disesuaikan dengan tiga menu utama aplikasi, lalu di-build |
+| 6 Des | Meminta saran komponen tombol sudut membulat, palet tema, dan tata letak beranda | Draf kode `KontrolBulat.cs`, `TemaAplikasi.cs`, dan `LayarAwal.cs` | Tata letak, warna, dan navigasi beranda disesuaikan dengan rancangan kelompok, lalu diuji di Windows |
+| 8 Des | Meminta saran penyusunan katalog tantangan susun, ringkasan materi, dan event skor | Draf kode `BankTantangan.cs`, `MateriRagamHias.cs`, dan pembaruan `Level.cs` | Soal tiap level dan teks materi disesuaikan dengan bahan ajar guru narasumber |
+| 8 Des | Meminta saran kode dialog dan seluruh layar permainan serta kuis | Draf kode `DialogAplikasi.cs`, `LayarMateri.cs`, `LayarPilihLevelSusun.cs`, `LayarSusun.cs`, `LayarLevelSusunSelesai.cs`, `LayarPilihLevelKuis.cs`, `LayarKuis.cs`, dan `LayarKuisSelesai.cs` | Seluruh layar disambungkan ke kelas di `Logika`, navigasi `FormUtama.cs` dan `LayarAwal.cs` diperbarui, lalu diuji per alur |
+| 9 Des | Menanyakan penyebab teks terpotong di layar High DPI, beban render gambar, dan kedipan layar di WinForms | Pengaturan `ApplicationHighDpiMode` di `Aplikasi.csproj`, caching gambar di `TemaAplikasi.cs`, dan perbaikan redraw di `LayarKuis.cs` | Tinggi baris kartu di `LayarPilihLevelSusun.cs` dan `LayarPilihLevelKuis.cs` diubah, penerapan aset di `KontrolBulat.cs` dan `LayarMateri.cs` dirapikan, lalu diuji ulang di Windows |
+| 13 Des | Merangkum riwayat commit untuk mengisi AI-LOG | Draf ringkasan tabel AI-LOG | Isi diperiksa ulang agar cocok dengan commit dan PR yang dikerjakan |
 
 ## Anggota 3 (akun GitHub: fabronitasf)
 
