@@ -28,6 +28,7 @@ public static class DialogAplikasi
     public static string FormatSapaan(string nama) =>
         string.IsNullOrWhiteSpace(nama) ? "Halo, Pelajar!" : $"Halo, {nama}!";
 
+    // Membuka dialog modal profil lalu menyimpan nama panggilan dan avatar ke IPenyimpanan.
     public static void TampilkanUbahProfil(
         IWin32Window pemilik,
         IPenyimpanan penyimpanan,
@@ -197,6 +198,7 @@ public static class DialogAplikasi
             string namaBaru = inputNama.Text.Trim();
             penyimpanan.Simpan(KunciNama, namaBaru);
             penyimpanan.Simpan(KunciAvatar, kandidatAvatar);
+            // Jalankan callback agar bilah atas layar pemanggil langsung berubah tanpa muat ulang layar.
             saatDisimpan?.Invoke(namaBaru, kandidatAvatar);
             dialog.DialogResult = DialogResult.OK;
         };
@@ -210,6 +212,7 @@ public static class DialogAplikasi
         dialog.ShowDialog(pemilik);
     }
 
+    // Membuka dialog modal berisi lima langkah ringkas cara memakai aplikasi.
     public static void TampilkanCaraBermain(IWin32Window pemilik)
     {
         using var dialog = new Form

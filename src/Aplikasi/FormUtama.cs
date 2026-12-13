@@ -17,6 +17,7 @@ public class FormUtama : Form
 
     public FormUtama()
     {
+        // Satu instance penyimpanan dipakai bersama oleh seluruh layar lewat dependency injection.
         _penyimpanan = new PenyimpananBerkas("SusunRagamHias");
 
         Text = "Susun Ragam Hias";
@@ -42,10 +43,12 @@ public class FormUtama : Form
     {
         ArgumentNullException.ThrowIfNull(layar);
 
+        // Tahan layout sementara agar pergantian UserControl tidak berkedip.
         SuspendLayout();
         _panelKonten.SuspendLayout();
         try
         {
+            // Buang layar lama beserta resource GDI miliknya sebelum memasang layar baru.
             while (_panelKonten.Controls.Count > 0)
             {
                 var lama = _panelKonten.Controls[0];
@@ -63,6 +66,7 @@ public class FormUtama : Form
         }
     }
 
+    // Layar memanggil callback ini untuk berpindah halaman tanpa mengenal FormUtama secara langsung.
     private void BukaBeranda()
     {
         TampilkanLayar(new LayarAwal(

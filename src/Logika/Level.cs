@@ -23,8 +23,10 @@ public class Level
 
     public bool Tuntas { get; private set; }
 
+    // Memberi tahu tampilan setiap kali skor level bertambah.
     public event EventHandler? SkorBerubah;
 
+    // Memberi tahu tampilan saat seluruh tantangan pada level ini tuntas.
     public event EventHandler? LevelSelesai;
 
     public static bool Terbuka(string? namaLevelSebelumnya, IPenyimpanan penyimpanan)

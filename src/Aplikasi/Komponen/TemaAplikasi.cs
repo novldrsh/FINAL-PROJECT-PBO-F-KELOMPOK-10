@@ -90,6 +90,7 @@ public static class TemaAplikasi
 
             try
             {
+                // Salin ke Bitmap baru di memori agar berkas PNG di disk tidak terkunci saat FileStream ditutup.
                 using var fs = File.OpenRead(jalurAset);
                 using var sumber = Image.FromStream(fs);
                 return new Bitmap(sumber);
@@ -136,6 +137,7 @@ public static class TemaAplikasi
         {
             if (redup)
             {
+                // Ubah ke skala abu-abu dengan transparansi 55% untuk kartu atau diagram level terkunci.
                 using var attrs = new ImageAttributes();
                 var matriks = new ColorMatrix(new[]
                 {
@@ -367,6 +369,7 @@ public static class TemaAplikasi
     /// </summary>
     public static void GambarMotifTerputar(Graphics g, string namaMotif, string jenisMotif, int rotasi, RectangleF area, Color warna)
     {
+        // Simpan state transformasi Graphics agar rotasi tidak memengaruhi gambar kontrol lain.
         var state = g.Save();
         try
         {

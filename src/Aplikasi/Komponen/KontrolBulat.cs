@@ -18,6 +18,7 @@ public class PanelBulat : Panel
 
     public PanelBulat()
     {
+        // Aktifkan double buffering dan latar transparan agar sudut membulat tampil halus tanpa kedip.
         DoubleBuffered = true;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
@@ -96,6 +97,7 @@ public class TombolPil : Control
         Invalidate();
     }
 
+    // Izinkan tombol keyboard Enter dan Space memicu klik agar mudah diakses tanpa mouse.
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -285,6 +287,7 @@ public class LingkaranIkon : Control
             e.Graphics.DrawEllipse(pen, rect);
         }
 
+        // Pakai aset PNG jika tersedia, atau gambar ikon vektor dan teks sebagai cadangan.
         if (!string.IsNullOrEmpty(NamaAsetMotif) &&
             TemaAplikasi.GambarAsetMotif(e.Graphics, NamaAsetMotif, rect, rasioSkala: 0.70F))
         {
@@ -416,6 +419,7 @@ public class DiagramKaidahMini : Control
         float startX = (Width - totalW) / 2F;
         float startY = (Height - totalH) / 2F;
 
+        // Peta contoh susunan mini untuk tiap kaidah agar siswa langsung melihat pola aturannya.
         string[,] pola = KodeKaidah switch
         {
             "simetri" => new[,]

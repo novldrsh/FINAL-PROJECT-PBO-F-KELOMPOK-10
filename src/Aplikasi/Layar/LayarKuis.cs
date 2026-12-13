@@ -37,6 +37,7 @@ public class LayarKuis : UserControl
         ArgumentNullException.ThrowIfNull(saatKembaliPilihLevel);
         ArgumentNullException.ThrowIfNull(saatKuisSelesai);
 
+        // Muat paket 10 soal kuis dari BankSoal lalu langganan event LevelSelesai.
         _kuis = BankSoal.BuatLevel(nomorLevel, penyimpanan);
         _saatKembaliPilihLevel = saatKembaliPilihLevel;
         _saatKuisSelesai = saatKuisSelesai;
@@ -278,6 +279,7 @@ public class LayarKuis : UserControl
 
         if (!_kuis.BisaSelesai)
         {
+            // Kumpulkan nomor soal yang belum lengkap untuk ditampilkan ke siswa sebelum menilai.
             var belum = new List<int>();
             for (int i = 0; i < _kuis.DaftarSoal.Count; i++)
             {
@@ -306,6 +308,7 @@ public class LayarKuis : UserControl
     {
         PerbaruiHeaderDanBarNomor();
 
+        // Tahan layout selama kontrol soal lama dibuang dan soal baru dibangun agar layar tidak berkedip.
         _kontainerSoal.SuspendLayout();
         try
         {
@@ -390,7 +393,7 @@ public class LayarKuis : UserControl
             };
             tata.Controls.Add(_labelPertanyaanAktif, 0, 1);
 
-            // Area isi soal sesuai tipe (UI dispatch berdasarkan JenisSoal)
+            // Bangun area jawaban sesuai turunan Soal yang aktif (polimorfisme data soal ke UI).
             Control isi = soal switch
             {
                 SoalPilihanTunggal pg => BuatAreaPilihanTunggal(pg),
@@ -605,6 +608,7 @@ public class LayarKuis : UserControl
             string itemId = item.Id;
             EventHandler toggle = (_, _) =>
             {
+                // Tambah atau hapus ID gambar dari himpunan pilihan karena soal ini mendukung lebih dari satu jawaban.
                 var baru = new HashSet<string>(_kuis.AmbilJawaban(soal.Id), StringComparer.Ordinal);
                 if (!baru.Add(itemId))
                     baru.Remove(itemId);
@@ -639,6 +643,7 @@ public class LayarKuis : UserControl
         {
             try
             {
+                // Salin ke Bitmap di memori dan catat di _gambarAktif agar bisa dibebaskan saat pindah soal.
                 using var fs = File.OpenRead(jalur);
                 using var imgAsli = Image.FromStream(fs);
                 var salinan = new Bitmap(imgAsli);
@@ -736,6 +741,7 @@ public class LayarKuis : UserControl
             }
 
             string jejakBaru = string.Join("|", pasanganAktif.Select(p => $"{p.Kiri}:{p.Kanan}"));
+            // Bangun ulang daftar tombol chip hanya ketika daftar pasangan berubah agar tidak berkedip.
             if (!string.Equals(jejakChipTerakhir, jejakBaru, StringComparison.Ordinal))
             {
                 jejakChipTerakhir = jejakBaru;
@@ -840,6 +846,7 @@ public class LayarKuis : UserControl
     {
         var daftar = AmbilDaftarPasangan(soal.Id);
 
+        // Klik pasangan yang sudah terhubung akan melepas pasangan tersebut.
         bool sudahAda = daftar.Any(p => p.Kiri == kiriId && p.Kanan == kananId);
         if (sudahAda)
         {
@@ -847,6 +854,7 @@ public class LayarKuis : UserControl
         }
         else
         {
+            // Terapkan batasan jumlah pasangan sesuai ModePasangan soal (1:1, 1:N, atau N:N).
             if (soal.Mode == ModePasangan.SatuKeSatu)
             {
                 daftar.RemoveAll(p => p.Kiri == kiriId || p.Kanan == kananId);

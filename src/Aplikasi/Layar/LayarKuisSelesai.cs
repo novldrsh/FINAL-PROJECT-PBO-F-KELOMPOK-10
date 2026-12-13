@@ -26,6 +26,7 @@ public class LayarKuisSelesai : UserControl
         Font = new Font("Segoe UI", 14F);
         Padding = new Padding(28, 18, 28, 18);
 
+        // Hitung jumlah bintang berdasarkan ambang skor 50, 80, dan 100.
         int bintang = kuis.Skor >= 100 ? 3 : kuis.Skor >= 80 ? 2 : kuis.Skor >= 50 ? 1 : 0;
         bool berikutnyaTerbuka = kuis.Nomor < 3 && BankSoal.Terbuka(kuis.Nomor + 1, penyimpanan);
 
@@ -260,6 +261,7 @@ public class LayarKuisSelesai : UserControl
             daftarGulir.Controls.Add(BuatKartuReview(i + 1, hasilAkhir[i]));
         }
 
+        // Sesuaikan lebar semua kartu review saat lebar layar berubah agar teks membungkus rapi.
         daftarGulir.Resize += (_, _) =>
         {
             int lebar = Math.Max(480, daftarGulir.ClientSize.Width - 24);

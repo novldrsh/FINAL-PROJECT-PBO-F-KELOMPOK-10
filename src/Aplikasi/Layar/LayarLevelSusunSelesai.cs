@@ -144,6 +144,7 @@ public class LayarLevelSusunSelesai : UserControl
         btnUlangi.Click += (_, _) => saatUlangi();
         tombolBar.Controls.Add(btnUlangi);
 
+        // Tampilkan tombol Level Berikutnya hanya jika masih ada level setelah level ini.
         if (adaBerikutnya)
         {
             var btnLanjut = new TombolPil
@@ -182,6 +183,7 @@ public class LayarLevelSusunSelesai : UserControl
         kartu.Controls.Add(tata);
         Controls.Add(kartu);
 
+        // Jaga posisi kartu ringkasan tetap di tengah saat ukuran jendela berubah.
         Resize += (_, _) =>
         {
             kartu.Location = new Point(
