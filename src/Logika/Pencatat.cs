@@ -1,5 +1,6 @@
 namespace Logika;
 
+// mencatat langkah siswa ke penyimpanan
 public class Pencatat : IDisposable
 {
     private readonly IPenyimpanan _penyimpanan;
@@ -19,6 +20,7 @@ public class Pencatat : IDisposable
         _kunci = kunci;
         _catatan = new List<string>();
 
+        // catatan lama dimuat dulu supaya tidak tertimpa
         string? catatanLama = penyimpanan.Muat(kunci);
         if (catatanLama != null)
             _catatan.Add(catatanLama);
@@ -32,6 +34,7 @@ public class Pencatat : IDisposable
         _catatan.Add(pesan);
     }
 
+    // dipanggil otomatis di akhir using, semua catatan disimpan sekaligus
     public void Dispose()
     {
         if (_tertutup)

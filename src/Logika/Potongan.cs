@@ -1,5 +1,6 @@
 namespace Logika;
 
+// motif yang sudah ditaruh di papan, beserta arah putarnya
 public class Potongan
 {
     public Motif MotifDipakai { get; private set; }
@@ -20,9 +21,11 @@ public class Potongan
 
     public void Putar()
     {
+        // setelah 270 derajat kembali ke 0
         Rotasi = (Rotasi + 90) % 360;
     }
 
+    // dipakai kaidah pengulangan, motif dan rotasinya harus sama
     public bool SamaDengan(Potongan potonganLain)
     {
         if (potonganLain == null)
@@ -32,6 +35,7 @@ public class Potongan
             && Rotasi == potonganLain.Rotasi;
     }
 
+    // dipakai kaidah simetri, cukup motifnya yang sama
     public bool MotifSamaDengan(Potongan potonganLain)
     {
         if (potonganLain == null)

@@ -1,5 +1,6 @@
 namespace Logika;
 
+// dilempar Susunan saat motif tidak muat di sisa kolom sebelah kanan
 public class TidakMuatException : Exception
 {
     public string NamaMotif { get; private set; }

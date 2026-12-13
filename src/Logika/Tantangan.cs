@@ -1,5 +1,6 @@
 namespace Logika;
 
+// satu soal menyusun motif di papan, lalu menebak jenis motifnya
 public class Tantangan
 {
     private const int BarisBaku = 4;
@@ -21,8 +22,10 @@ public class Tantangan
 
     public bool TebakanBenar { get; private set; }
 
+    // dipanggil setiap jawaban selesai diperiksa, dipakai Level untuk menghitung skor
     public event EventHandler<HasilPeriksa>? JawabanDiperiksa;
 
+    // ukuran papan default 4 x 6
     public Tantangan(IKaidah kaidah, IPenyimpanan penyimpanan, Motif motifSoal)
         : this(kaidah, penyimpanan, motifSoal, BarisBaku, KolomBaku)
     {
@@ -57,6 +60,7 @@ public class Tantangan
 
     public HasilPeriksa Taruh(Potongan potongan, int baris, int kolom)
     {
+        // kalau petak sudah terisi atau motif tidak muat, tampilkan pesan tanpa menghentikan aplikasi
         try
         {
             BidangSusunan.Taruh(potongan, baris, kolom);
@@ -70,6 +74,7 @@ public class Tantangan
         {
             return new HasilPeriksa(false, kesalahan.Message);
         }
+        // berhasil atau gagal tetap dihitung satu langkah
         finally
         {
             JumlahLangkah++;
@@ -78,16 +83,19 @@ public class Tantangan
 
     public HasilPeriksa Periksa()
     {
+        // cek susunan sesuai kaidah yang dipakai tantangan ini
         HasilPeriksa hasil = _kaidah.Periksa(BidangSusunan);
 
         if (hasil.Berhasil)
             SusunanBenar = true;
 
+        // simpan catatan langkah, pencatat otomatis ditutup setelah selesai
         using (Pencatat pencatat = new Pencatat(_penyimpanan, AwalanKunci + NamaKaidah))
         {
             pencatat.Catat($"Langkah {JumlahLangkah}, {hasil.Pesan}");
         }
 
+        // beri tahu Level bahwa jawaban sudah diperiksa
         if (JawabanDiperiksa != null)
             JawabanDiperiksa(this, hasil);
 
@@ -96,6 +104,7 @@ public class Tantangan
 
     public HasilPeriksa TebakJenis(string jenis)
     {
+        // jenis motif baru bisa ditebak setelah susunannya benar
         if (!SusunanBenar)
             return new HasilPeriksa(false, "Susun dulu motifnya sampai benar, baru tebak jenisnya.");
 

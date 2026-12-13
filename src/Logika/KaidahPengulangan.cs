@@ -1,5 +1,6 @@
 namespace Logika;
 
+// pola di awal baris harus diulang sampai ujung kanan, misalnya A B A B A B
 public class KaidahPengulangan : IKaidah
 {
     public string Nama
@@ -43,6 +44,7 @@ public class KaidahPengulangan : IKaidah
     {
         int separuh = susunan.JumlahKolom / 2;
 
+        // coba panjang pola dari 1 sampai setengah lebar papan
         for (int panjang = 1; panjang <= separuh; panjang++)
         {
             if (BerulangTiap(susunan, baris, panjang))
@@ -52,6 +54,7 @@ public class KaidahPengulangan : IKaidah
         return false;
     }
 
+    // tiap petak harus sama dengan petak sejauh panjang pola di sebelah kirinya
     private bool BerulangTiap(Susunan susunan, int baris, int panjang)
     {
         for (int kolom = panjang; kolom < susunan.JumlahKolom; kolom++)

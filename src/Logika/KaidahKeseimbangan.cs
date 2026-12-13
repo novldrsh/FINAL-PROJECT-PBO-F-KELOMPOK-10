@@ -1,5 +1,6 @@
 namespace Logika;
 
+// jumlah petak terisi di sisi kiri dan kanan harus sama, motifnya boleh berbeda
 public class KaidahKeseimbangan : IKaidah
 {
     private const int MinimalPetak = 2;
@@ -22,6 +23,7 @@ public class KaidahKeseimbangan : IKaidah
                 if (susunan.AmbilPetak(baris, kolom) == null)
                     continue;
 
+                // kolom tengah tidak dihitung kalau jumlah kolomnya ganjil
                 if (kolom < separuh)
                     isiKiri++;
                 else if (kolom >= susunan.JumlahKolom - separuh)

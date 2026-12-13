@@ -1,7 +1,9 @@
 namespace Logika;
 
+// papan petak tempat siswa menaruh motif
 public class Susunan
 {
+    // null berarti petak masih kosong
     private readonly List<Potongan?> _daftarPetak;
 
     public int JumlahBaris { get; private set; }
@@ -41,11 +43,13 @@ public class Susunan
 
         PeriksaPosisi(baris, kolom);
 
-                int jumlahPetak = potongan.MotifDipakai.JumlahPetak;
+        int jumlahPetak = potongan.MotifDipakai.JumlahPetak;
 
+        // motif tidak boleh melewati batas kanan papan
         if (kolom + jumlahPetak > JumlahKolom)
             throw new TidakMuatException(potongan.MotifDipakai.Nama, jumlahPetak);
 
+        // semua petak yang dipakai motif harus masih kosong
         for (int petakKe = 0; petakKe < jumlahPetak; petakKe++)
         {
             if (_daftarPetak[NomorPetak(baris, kolom + petakKe)] != null)
@@ -58,6 +62,7 @@ public class Susunan
         }
     }
 
+    // mengosongkan semua petak yang dipakai motif tersebut
     public Potongan? Angkat(int baris, int kolom)
     {
         PeriksaPosisi(baris, kolom);
@@ -75,6 +80,7 @@ public class Susunan
         return potongan;
     }
 
+    // mengubah posisi baris dan kolom menjadi nomor urut di daftar
     private int NomorPetak(int baris, int kolom)
     {
         return baris * JumlahKolom + kolom;

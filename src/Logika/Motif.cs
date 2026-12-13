@@ -1,5 +1,6 @@
 namespace Logika;
 
+// induk dari semua jenis motif (Flora, Fauna, Geometris)
 public abstract class Motif
 {
     public string Nama { get; private set; }
@@ -18,6 +19,7 @@ public abstract class Motif
         JumlahPetak = jumlahPetak;
     }
 
+    // setiap turunan wajib mengisi Jenis dan Keterangan sendiri
     public abstract string Jenis { get; }
 
     public abstract string Keterangan();

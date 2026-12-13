@@ -1,5 +1,6 @@
 namespace Logika;
 
+// dilempar Susunan saat motif ditaruh di petak yang sudah terisi
 public class PetakTerisiException : Exception
 {
     public int Baris { get; private set; }

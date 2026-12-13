@@ -17,6 +17,7 @@ AI dipakai sebagai asisten, untuk bertanya materi dan meminta saran rancangan ma
 | 7–8 Des | Merapikan isi README, diagram kelas Mermaid, dan catatan rilis | Isi README dan teks rilis | Disesuaikan dengan kode terbaru dan masukan anggota |
 | 9 Des | Mengecek aturan K1 untuk PilihanJenis di Tantangan | Satu baris perbaikan | Diubah, di-build, lalu di-commit |
 | 9 Des | Menyusun lembar uji coba pengguna | Daftar tugas dan pertanyaan penguji | Disesuaikan dengan rencana uji coba kelompok |
+| 13 Des | Meminta saran komentar singkat di bagian penting berkas Logika | Teks komentar | Dipilih dan disesuaikan sendiri, kode tidak berubah, lalu di-build |
 
 ## Anggota 2
 
